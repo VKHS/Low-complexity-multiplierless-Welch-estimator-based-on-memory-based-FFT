@@ -1,0 +1,982 @@
+[
+ {
+  "w": 8,
+  "mode": "paper",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 3314,
+   "FF": 1153,
+   "CARRY4": 318,
+   "MUXF7": 599,
+   "MUXF8": 156,
+   "LUTRAM_cells": 48,
+   "LUTRAM": {
+    "RAM32M": 12,
+    "RAM64M": 36
+   },
+   "RAMB18E1": 0,
+   "RAMB36E1": 0,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 16,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 6,
+     "LUTRAM": {
+      "RAM64M": 6
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 16,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 3,
+     "LUTRAM": {
+      "RAM32M": 3
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 3314,
+     "FF": 1153,
+     "CARRY4": 318,
+     "MUXF7": 599,
+     "MUXF8": 156,
+     "LUTRAM_cells": 48,
+     "LUTRAM": {
+      "RAM64M": 36,
+      "RAM32M": 12
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_lane": [
+    {
+     "LUT": 1543,
+     "FF": 124,
+     "CARRY4": 144,
+     "MUXF7": 356,
+     "MUXF8": 82,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 1735,
+     "FF": 901,
+     "CARRY4": 174,
+     "MUXF7": 243,
+     "MUXF8": 74,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 16.3,
+  "stat_file": "build/yosys/stat_w8_paper.txt"
+ },
+ {
+  "w": 8,
+  "mode": "fine",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 3637,
+   "FF": 1158,
+   "CARRY4": 330,
+   "MUXF7": 695,
+   "MUXF8": 178,
+   "LUTRAM_cells": 48,
+   "LUTRAM": {
+    "RAM32M": 12,
+    "RAM64M": 36
+   },
+   "RAMB18E1": 0,
+   "RAMB36E1": 0,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 16,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 6,
+     "LUTRAM": {
+      "RAM64M": 6
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 16,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 3,
+     "LUTRAM": {
+      "RAM32M": 3
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 18,
+     "FF": 16,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 12,
+     "LUTRAM": {
+      "RAM64M": 12
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_lane": [
+    {
+     "LUT": 1866,
+     "FF": 129,
+     "CARRY4": 156,
+     "MUXF7": 444,
+     "MUXF8": 100,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 3637,
+     "FF": 1158,
+     "CARRY4": 330,
+     "MUXF7": 695,
+     "MUXF8": 178,
+     "LUTRAM_cells": 48,
+     "LUTRAM": {
+      "RAM32M": 12,
+      "RAM64M": 36
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 15.9,
+  "stat_file": "build/yosys/stat_w8_fine.txt"
+ },
+ {
+  "w": 10,
+  "mode": "paper",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 3785,
+   "FF": 1337,
+   "CARRY4": 345,
+   "MUXF7": 709,
+   "MUXF8": 178,
+   "LUTRAM_cells": 58,
+   "LUTRAM": {
+    "RAM32M": 16,
+    "RAM64M": 42
+   },
+   "RAMB18E1": 0,
+   "RAMB36E1": 0,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 20,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 4,
+     "LUTRAM": {
+      "RAM32M": 4
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 20,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 7,
+     "LUTRAM": {
+      "RAM64M": 7
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 3785,
+     "FF": 1337,
+     "CARRY4": 345,
+     "MUXF7": 709,
+     "MUXF8": 178,
+     "LUTRAM_cells": 58,
+     "LUTRAM": {
+      "RAM64M": 42,
+      "RAM32M": 16
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_lane": [
+    {
+     "LUT": 1693,
+     "FF": 132,
+     "CARRY4": 158,
+     "MUXF7": 394,
+     "MUXF8": 80,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 2048,
+     "FF": 1045,
+     "CARRY4": 187,
+     "MUXF7": 315,
+     "MUXF8": 98,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 18.9,
+  "stat_file": "build/yosys/stat_w10_paper.txt"
+ },
+ {
+  "w": 10,
+  "mode": "fine",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 4127,
+   "FF": 1342,
+   "CARRY4": 345,
+   "MUXF7": 828,
+   "MUXF8": 227,
+   "LUTRAM_cells": 58,
+   "LUTRAM": {
+    "RAM32M": 16,
+    "RAM64M": 42
+   },
+   "RAMB18E1": 0,
+   "RAMB36E1": 0,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 20,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 4,
+     "LUTRAM": {
+      "RAM32M": 4
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 20,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 7,
+     "LUTRAM": {
+      "RAM64M": 7
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 22,
+     "FF": 20,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 14,
+     "LUTRAM": {
+      "RAM64M": 14
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_lane": [
+    {
+     "LUT": 2036,
+     "FF": 137,
+     "CARRY4": 158,
+     "MUXF7": 488,
+     "MUXF8": 112,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 4127,
+     "FF": 1342,
+     "CARRY4": 345,
+     "MUXF7": 828,
+     "MUXF8": 227,
+     "LUTRAM_cells": 58,
+     "LUTRAM": {
+      "RAM32M": 16,
+      "RAM64M": 42
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 18.0,
+  "stat_file": "build/yosys/stat_w10_fine.txt"
+ },
+ {
+  "w": 12,
+  "mode": "paper",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 4217,
+   "FF": 1473,
+   "CARRY4": 402,
+   "MUXF7": 805,
+   "MUXF8": 205,
+   "LUTRAM_cells": 32,
+   "LUTRAM": {
+    "RAM32M": 16,
+    "RAM64M": 16
+   },
+   "RAMB18E1": 2,
+   "RAMB36E1": 0,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 24,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 8,
+     "LUTRAM": {
+      "RAM64M": 8
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 0,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 1,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 24,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 4,
+     "LUTRAM": {
+      "RAM32M": 4
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_lane": [
+    {
+     "LUT": 1819,
+     "FF": 140,
+     "CARRY4": 168,
+     "MUXF7": 422,
+     "MUXF8": 84,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 4217,
+     "FF": 1473,
+     "CARRY4": 402,
+     "MUXF7": 805,
+     "MUXF8": 205,
+     "LUTRAM_cells": 32,
+     "LUTRAM": {
+      "RAM32M": 16,
+      "RAM64M": 16
+     },
+     "RAMB18E1": 2,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 19.0,
+  "stat_file": "build/yosys/stat_w12_paper.txt"
+ },
+ {
+  "w": 12,
+  "mode": "fine",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 4541,
+   "FF": 1478,
+   "CARRY4": 414,
+   "MUXF7": 897,
+   "MUXF8": 235,
+   "LUTRAM_cells": 32,
+   "LUTRAM": {
+    "RAM32M": 16,
+    "RAM64M": 16
+   },
+   "RAMB18E1": 2,
+   "RAMB36E1": 0,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 24,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 8,
+     "LUTRAM": {
+      "RAM64M": 8
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 0,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 1,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 4541,
+     "FF": 1478,
+     "CARRY4": 414,
+     "MUXF7": 897,
+     "MUXF8": 235,
+     "LUTRAM_cells": 32,
+     "LUTRAM": {
+      "RAM32M": 16,
+      "RAM64M": 16
+     },
+     "RAMB18E1": 2,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_lane": [
+    {
+     "LUT": 2140,
+     "FF": 145,
+     "CARRY4": 180,
+     "MUXF7": 486,
+     "MUXF8": 96,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 2401,
+     "FF": 1189,
+     "CARRY4": 234,
+     "MUXF7": 411,
+     "MUXF8": 139,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 20.6,
+  "stat_file": "build/yosys/stat_w12_fine.txt"
+ },
+ {
+  "w": 16,
+  "mode": "paper",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 4948,
+   "FF": 1825,
+   "CARRY4": 480,
+   "MUXF7": 770,
+   "MUXF8": 131,
+   "LUTRAM_cells": 46,
+   "LUTRAM": {
+    "RAM32M": 24,
+    "RAM64M": 22
+   },
+   "RAMB18E1": 2,
+   "RAMB36E1": 0,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 32,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 11,
+     "LUTRAM": {
+      "RAM64M": 11
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 0,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 1,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 32,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 6,
+     "LUTRAM": {
+      "RAM32M": 6
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_lane": [
+    {
+     "LUT": 2089,
+     "FF": 156,
+     "CARRY4": 192,
+     "MUXF7": 494,
+     "MUXF8": 92,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 4948,
+     "FF": 1825,
+     "CARRY4": 480,
+     "MUXF7": 770,
+     "MUXF8": 131,
+     "LUTRAM_cells": 46,
+     "LUTRAM": {
+      "RAM32M": 24,
+      "RAM64M": 22
+     },
+     "RAMB18E1": 2,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 23.0,
+  "stat_file": "build/yosys/stat_w16_paper.txt"
+ },
+ {
+  "w": 16,
+  "mode": "fine",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 5477,
+   "FF": 1830,
+   "CARRY4": 492,
+   "MUXF7": 897,
+   "MUXF8": 170,
+   "LUTRAM_cells": 46,
+   "LUTRAM": {
+    "RAM32M": 24,
+    "RAM64M": 22
+   },
+   "RAMB18E1": 2,
+   "RAMB36E1": 0,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 32,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 11,
+     "LUTRAM": {
+      "RAM64M": 11
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 0,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 1,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 5477,
+     "FF": 1830,
+     "CARRY4": 492,
+     "MUXF7": 897,
+     "MUXF8": 170,
+     "LUTRAM_cells": 46,
+     "LUTRAM": {
+      "RAM32M": 24,
+      "RAM64M": 22
+     },
+     "RAMB18E1": 2,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_lane": [
+    {
+     "LUT": 2584,
+     "FF": 161,
+     "CARRY4": 204,
+     "MUXF7": 636,
+     "MUXF8": 148,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 2893,
+     "FF": 1477,
+     "CARRY4": 288,
+     "MUXF7": 261,
+     "MUXF8": 22,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 22.6,
+  "stat_file": "build/yosys/stat_w16_fine.txt"
+ },
+ {
+  "w": 24,
+  "mode": "paper",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 6393,
+   "FF": 2529,
+   "CARRY4": 654,
+   "MUXF7": 748,
+   "MUXF8": 135,
+   "LUTRAM_cells": 64,
+   "LUTRAM": {
+    "RAM32M": 32,
+    "RAM64M": 32
+   },
+   "RAMB18E1": 0,
+   "RAMB36E1": 2,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_lane": [
+    {
+     "LUT": 2619,
+     "FF": 188,
+     "CARRY4": 240,
+     "MUXF7": 622,
+     "MUXF8": 108,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 3774,
+     "FF": 2053,
+     "CARRY4": 414,
+     "MUXF7": 126,
+     "MUXF8": 27,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 48,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 8,
+     "LUTRAM": {
+      "RAM32M": 8
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 48,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 16,
+     "LUTRAM": {
+      "RAM64M": 16
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 6393,
+     "FF": 2529,
+     "CARRY4": 654,
+     "MUXF7": 748,
+     "MUXF8": 135,
+     "LUTRAM_cells": 64,
+     "LUTRAM": {
+      "RAM32M": 32,
+      "RAM64M": 32
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 2,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 31.9,
+  "stat_file": "build/yosys/stat_w24_paper.txt"
+ },
+ {
+  "w": 24,
+  "mode": "fine",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "command": "synth_xilinx -family xc7 -top mbw_top",
+  "total": {
+   "LUT": 7074,
+   "FF": 2534,
+   "CARRY4": 666,
+   "MUXF7": 954,
+   "MUXF8": 223,
+   "LUTRAM_cells": 64,
+   "LUTRAM": {
+    "RAM32M": 32,
+    "RAM64M": 32
+   },
+   "RAMB18E1": 0,
+   "RAMB36E1": 2,
+   "DSP48E1": 0
+  },
+  "modules": {
+   "mbw_lane": [
+    {
+     "LUT": 3302,
+     "FF": 193,
+     "CARRY4": 252,
+     "MUXF7": 828,
+     "MUXF8": 196,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_top": [
+    {
+     "LUT": 3772,
+     "FF": 2053,
+     "CARRY4": 414,
+     "MUXF7": 126,
+     "MUXF8": 27,
+     "LUTRAM_cells": 0,
+     "LUTRAM": {},
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    }
+   ],
+   "mbw_ram": [
+    {
+     "LUT": 0,
+     "FF": 48,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 8,
+     "LUTRAM": {
+      "RAM32M": 8
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 0,
+     "FF": 48,
+     "CARRY4": 0,
+     "MUXF7": 0,
+     "MUXF8": 0,
+     "LUTRAM_cells": 16,
+     "LUTRAM": {
+      "RAM64M": 16
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 0,
+     "DSP48E1": 0
+    },
+    {
+     "LUT": 7074,
+     "FF": 2534,
+     "CARRY4": 666,
+     "MUXF7": 954,
+     "MUXF8": 223,
+     "LUTRAM_cells": 64,
+     "LUTRAM": {
+      "RAM32M": 32,
+      "RAM64M": 32
+     },
+     "RAMB18E1": 0,
+     "RAMB36E1": 2,
+     "DSP48E1": 0
+    }
+   ]
+  },
+  "seconds": 36.8,
+  "stat_file": "build/yosys/stat_w24_fine.txt"
+ }
+]

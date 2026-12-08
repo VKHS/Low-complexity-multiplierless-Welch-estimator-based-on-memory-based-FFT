@@ -1,0 +1,306 @@
+{
+ "sets": [
+  "w16_paper_hann_k4",
+  "w10_fine_blackman_k2",
+  "w14_paper_hann_k2_gaps",
+  "w12_paper_rect_k1"
+ ],
+ "mutants": [
+  {
+   "id": 0,
+   "mutation": "SS rounding: truncation instead of von Neumann",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "381 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "320 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "452 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "351 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 1,
+   "mutation": "bank map: digit sum without n2",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "512 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "487 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 2,
+   "mutation": "M1: wrong digit reversal",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "512 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "375 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 3,
+   "mutation": "BF2-2: sign of the trivial -j",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "309 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "297 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "412 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "242 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 4,
+   "mutation": "twiddles: direction reversed",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "512 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "458 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 5,
+   "mutation": "CCSSI: paper normaliser N_7 = 1346 instead of 1342",
+   "file": "mbw_consts.vh",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "344 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "PASS",
+    "w14_paper_hann_k2_gaps": "226 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "8 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 6,
+   "mutation": "lane: (-j) of the trivial rotation as (+j)",
+   "file": "mbw_lane.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "382 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "512 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "470 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 7,
+   "mutation": "FD filter: taps c1 and c2 swapped",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "360 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "507 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "120 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 8,
+   "mutation": "FD filter: +j instead of -j",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "380 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "512 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "PASS"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 9,
+   "mutation": "FD filter: shift register filled with seven words",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "51 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "53 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "68 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "11 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 10,
+   "mutation": "window: register reads one word late",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "378 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "375 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "504 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "410 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 11,
+   "mutation": "Save/Add: rounding constant dropped",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "258 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "307 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "378 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "PASS"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 12,
+   "mutation": "Save/Add: first segment of a group not cleared",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "256 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "256 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "384 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "366 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 13,
+   "mutation": "M_5 never updated",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "384 value errors, 0 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "383 value errors, 0 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "512 value errors, 0 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "428 value errors, 0 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 14,
+   "mutation": "FD phase one clock longer (values unchanged, every output one clock late)",
+   "file": "mbw_top.v",
+   "expected": "fail",
+   "detected_by": [
+    "w16_paper_hann_k4",
+    "w10_fine_blackman_k2",
+    "w14_paper_hann_k2_gaps",
+    "w12_paper_rect_k1"
+   ],
+   "results": {
+    "w16_paper_hann_k4": "0 value errors, 384 clock errors, 0 bin errors, 384/384 words, 896/896 samples",
+    "w10_fine_blackman_k2": "0 value errors, 384 clock errors, 0 bin errors, 384/384 words, 448/448 samples",
+    "w14_paper_hann_k2_gaps": "0 value errors, 512 clock errors, 0 bin errors, 512/512 words, 704/704 samples",
+    "w12_paper_rect_k1": "0 value errors, 512 clock errors, 0 bin errors, 512/512 words, 320/320 samples"
+   },
+   "as_expected": true
+  },
+  {
+   "id": 15,
+   "mutation": "bank address map transposed (still a bijection: equivalent)",
+   "file": "mbw_top.v",
+   "expected": "pass",
+   "detected_by": [],
+   "results": {
+    "w16_paper_hann_k4": "PASS",
+    "w10_fine_blackman_k2": "PASS",
+    "w14_paper_hann_k2_gaps": "PASS",
+    "w12_paper_rect_k1": "PASS"
+   },
+   "as_expected": true
+  }
+ ]
+}

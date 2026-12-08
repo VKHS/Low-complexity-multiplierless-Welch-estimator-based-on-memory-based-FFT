@@ -1,0 +1,8 @@
+# figures are binary; vectors and generated sources keep LF line endings
+*.png binary
+*.hex text eol=lf
+*.txt text eol=lf
+*.v text eol=lf
+*.vh text eol=lf
+*.m text eol=lf
+*.sh text eol=lf

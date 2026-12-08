@@ -1,0 +1,172 @@
+{
+ "hann": {
+  "phases": [
+   {
+    "phase": "LOAD",
+    "clocks": 64,
+    "lane_ops": 0,
+    "bank_reads": 0,
+    "bank_writes": 64
+   },
+   {
+    "phase": "FFT",
+    "clocks": 127,
+    "lane_ops": 96,
+    "bank_reads": 192,
+    "bank_writes": 192
+   },
+   {
+    "phase": "M1",
+    "clocks": 66,
+    "lane_ops": 0,
+    "bank_reads": 64,
+    "bank_writes": 0
+   },
+   {
+    "phase": "FD",
+    "clocks": 268,
+    "lane_ops": 256,
+    "bank_reads": 0,
+    "bank_writes": 0
+   },
+   {
+    "phase": "WIN",
+    "clocks": 269,
+    "lane_ops": 256,
+    "bank_reads": 0,
+    "bank_writes": 0,
+    "clocks_per_bin": 2
+   }
+  ],
+  "chunk_clocks": 794,
+  "first_chunk_clocks": 257,
+  "samples_per_clock": 0.0806,
+  "lane": {
+   "lane_ops_per_chunk": 608,
+   "clocks_per_chunk": 794,
+   "utilisation": 0.7657
+  }
+ },
+ "blackman": {
+  "phases": [
+   {
+    "phase": "LOAD",
+    "clocks": 64,
+    "lane_ops": 0,
+    "bank_reads": 0,
+    "bank_writes": 64
+   },
+   {
+    "phase": "FFT",
+    "clocks": 127,
+    "lane_ops": 96,
+    "bank_reads": 192,
+    "bank_writes": 192
+   },
+   {
+    "phase": "M1",
+    "clocks": 66,
+    "lane_ops": 0,
+    "bank_reads": 64,
+    "bank_writes": 0
+   },
+   {
+    "phase": "FD",
+    "clocks": 268,
+    "lane_ops": 256,
+    "bank_reads": 0,
+    "bank_writes": 0
+   },
+   {
+    "phase": "WIN",
+    "clocks": 397,
+    "lane_ops": 384,
+    "bank_reads": 0,
+    "bank_writes": 0,
+    "clocks_per_bin": 3
+   }
+  ],
+  "chunk_clocks": 922,
+  "first_chunk_clocks": 257,
+  "samples_per_clock": 0.06941,
+  "lane": {
+   "lane_ops_per_chunk": 736,
+   "clocks_per_chunk": 922,
+   "utilisation": 0.7983
+  }
+ },
+ "memory": [
+  {
+   "w": 10,
+   "words": {
+    "M_1..M_4 (banks)": 64,
+    "M_5": 64,
+    "D buffer": 64,
+    "Y buffer": 128,
+    "Save/Add": 128
+   },
+   "bits": {
+    "M_1..M_4 (banks)": 1280,
+    "M_5": 1280,
+    "D buffer": 1280,
+    "Y buffer": 2560,
+    "Save/Add": 2560
+   },
+   "total_bits": 8960
+  },
+  {
+   "w": 12,
+   "words": {
+    "M_1..M_4 (banks)": 64,
+    "M_5": 64,
+    "D buffer": 64,
+    "Y buffer": 128,
+    "Save/Add": 128
+   },
+   "bits": {
+    "M_1..M_4 (banks)": 1536,
+    "M_5": 1536,
+    "D buffer": 1536,
+    "Y buffer": 3072,
+    "Save/Add": 3072
+   },
+   "total_bits": 10752
+  },
+  {
+   "w": 16,
+   "words": {
+    "M_1..M_4 (banks)": 64,
+    "M_5": 64,
+    "D buffer": 64,
+    "Y buffer": 128,
+    "Save/Add": 128
+   },
+   "bits": {
+    "M_1..M_4 (banks)": 2048,
+    "M_5": 2048,
+    "D buffer": 2048,
+    "Y buffer": 4096,
+    "Save/Add": 4096
+   },
+   "total_bits": 14336
+  },
+  {
+   "w": 24,
+   "words": {
+    "M_1..M_4 (banks)": 64,
+    "M_5": 64,
+    "D buffer": 64,
+    "Y buffer": 128,
+    "Save/Add": 128
+   },
+   "bits": {
+    "M_1..M_4 (banks)": 3072,
+    "M_5": 3072,
+    "D buffer": 3072,
+    "Y buffer": 6144,
+    "Save/Add": 6144
+   },
+   "total_bits": 21504
+  }
+ ]
+}

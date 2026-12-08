@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Evidence for the low-complexity multiplierless Welch estimator</title>
+<meta name="claude:search" content="Results page for a hardware Welch power-spectral-density estimator built on a memory-based FFT and one multiplierless shift-and-add lane. Each claim is listed with its evidence, an independent JavaScript model replays the golden test vectors in the browser, and charts show accuracy against word length, photographs at several sizes, synthesis counts and the clock schedule. A verification report or evidence dashboard for an FPGA signal-processing design.">
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body data-build="{{BUILD_ID}}" data-live="pending">
+<a class="skip" href="#main">Skip to content</a>
+<div class="top"><div class="top-in">
+  <span class="brand">Multiplierless Welch estimator</span>
+  <nav class="nav" aria-label="Sections">
+    <a href="#claims">Claims</a><a href="#verify">Re-run here</a><a href="#accuracy">Accuracy</a>
+    <a href="#photos">Photos and sizes</a><a href="#arch">Architecture</a><a href="#flows">Verification</a>
+    <a href="#hardware">FPGA</a><a href="#reproduce">Reproduce</a>
+  </nav>
+  <button class="btn" id="theme" type="button" aria-label="Colour theme">Theme: auto</button>
+</div></div>
+
+<main id="main">
+  <section class="hero" id="top">
+    <h1>Low-complexity multiplierless Welch estimator based on a memory-based FFT</h1>
+    <p class="cite" id="cite"></p>
+    <div class="hero-stat" id="hero"></div>
+    <p class="lede" id="hero-lede"></p>
+  </section>
+
+  <section id="claims">
+    <h2>Claims and how each one is established</h2>
+    <p class="lede">Every number on this page is computed by the repository's own code, recorded by a flow outside Python, or quoted from the paper and marked as quoted. The basis column says which; nothing is estimated or projected.</p>
+    <div class="card" id="claims-card"></div>
+  </section>
+
+  <section id="verify">
+    <h2>Re-run in this browser</h2>
+    <p class="lede">These checks run when the page opens, with a model of the estimator written for this page (<code>model.js</code>) and the vector files embedded in it. The model shares no code with the Python package: it recomputes the normalisers and the filter taps itself.</p>
+    <div id="verify-body"></div>
+  </section>
+
+  <section id="accuracy">
+    <h2>Accuracy</h2>
+    <p class="lede">PSD SQNR against the float model of the same algorithm (the cost of the word length) and against exact Welch (time-domain window and a 128-point FFT, the cost of the algorithm), the FFT alone, the half-bin merge, the windows and the averaging.</p>
+    <div id="accuracy-body"></div>
+  </section>
+
+  <section id="photos">
+    <h2>Photographs at several sizes</h2>
+    <p class="lede">Twelve photographs at their own sizes, every row of pixels a record of the estimator, and three of them on a ladder from QCIF to 1080p.</p>
+    <div id="photos-body"></div>
+  </section>
+
+  <section id="arch">
+    <h2>Architecture</h2>
+    <p class="lede">One CCSSI lane does every multiplication: the twiddles of the memory-based FFT, the half-bin filter of the merge and the frequency-domain window. The phases of a chunk therefore run one after the other.</p>
+    <div id="arch-body"></div>
+  </section>
+
+  <section id="flows">
+    <h2>Verification outside the page</h2>
+    <div id="flows-body"></div>
+  </section>
+
+  <section id="hardware">
+    <h2>FPGA figures</h2>
+    <div id="hardware-body"></div>
+  </section>
+
+  <section id="reproduce">
+    <h2>Reproduce</h2>
+    <div id="reproduce-body"></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<script type="application/json" id="evidence">{{EVIDENCE_JSON}}</script>
+<script type="application/json" id="vectors">{{VECTORS_JSON}}</script>
+<script type="application/json" id="fpga">{{FPGA_JSON}}</script>
+<script>
+/*{{JS}}*/
+</script>
+</body>
+</html>

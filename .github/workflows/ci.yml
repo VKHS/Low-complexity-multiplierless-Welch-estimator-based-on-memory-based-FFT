@@ -1,0 +1,115 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e "python[test]"
+      - name: Unit tests (arithmetic, FFT, merge, window, estimator, generated files)
+        run: pytest -q python/tests
+      - name: Generated ROMs, headers and golden vectors equal a rebuild
+        run: cd python && python -m mbwelch check
+      - name: Command line
+        run: cd python && python -m mbwelch info
+
+  rtl:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog and Verilator
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - name: Lint (Verilator -Wall, W = 8, 16, 24, both constant sets)
+        run: |
+          for w in 8 16 24; do for m in 0 1; do
+            verilator --lint-only -Wall -Irtl -GW=$w -GMODE=$m --top-module mbw_top rtl/mbw_top.v rtl/mbw_lane.v rtl/mbw_ram.v
+          done; done
+      - name: Every vector set and both lane files, every word at its clock (LP = 1)
+        run: python3 scripts/run_rtl.py
+      - name: The same with the low-power measures off (LP = 0)
+        run: python3 scripts/run_rtl.py --lp 0 --build build/rtl_lp0
+
+  synth:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Yosys
+        run: sudo apt-get update && sudo apt-get install -y yosys
+      - name: synth_xilinx (7-series), W = 16, both constant sets; no DSP48E1
+        run: |
+          python3 scripts/yosys_synth.py --w 16 --json /tmp/yosys.json
+          python3 -c "import json, sys; r = json.load(open('/tmp/yosys.json')); sys.exit(any(x['total']['DSP48E1'] for x in r))"
+
+  hls-csim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: C simulation of every vector set with the stand-in headers
+        run: python3 scripts/run_hls_csim.py
+      - name: C simulation with the official ap_int headers
+        run: |
+          git clone --depth 1 https://github.com/Xilinx/HLS_arbitrary_Precision_Types.git /tmp/ap_types
+          python3 scripts/run_hls_csim.py --ap-include /tmp/ap_types/include
+
+  octave:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GNU Octave
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends octave
+      - name: MATLAB model against every vector set and lane product
+        run: octave --no-gui --quiet --eval "addpath('matlab'); run_tests"
+
+  artifact:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install (the versions recorded in artifact/data/evidence.json)
+        run: |
+          pip install numpy==2.5.3 scikit-image==0.26.0 pillow==13.0.0 pytest
+          pip install -e python
+      - name: Results page - every number equals a fresh run of the experiments
+        run: python scripts/make_artifact.py --check
+      - name: Results report - docs/results.md equals a rebuild
+        run: python scripts/report.py --check
+      - name: Results page - JavaScript model against the vectors, digests, build record
+        run: node artifact/tests/selfcheck.js artifact/index.html
+      - name: Results page - every in-browser check passes (headless Chrome)
+        run: |
+          timeout 300 google-chrome --headless=new --no-sandbox --disable-gpu \
+            --virtual-time-budget=60000 --dump-dom "file://$PWD/artifact/index.html" > /tmp/dom.html
+          grep -o '<body[^>]*>' /tmp/dom.html
+          grep -q 'data-live="pass"' /tmp/dom.html
+
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y iverilog verilator
+          sudo apt-get install -y --no-install-recommends octave
+          pip install -e "python[test]"
+      - name: scripts/smoke_test.sh (every flow, as a user would run it)
+        run: bash scripts/smoke_test.sh

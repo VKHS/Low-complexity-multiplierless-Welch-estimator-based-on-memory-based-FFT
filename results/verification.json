@@ -1,0 +1,142 @@
+{
+ "tools": {
+  "python": "3.13.18",
+  "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "octave": "GNU Octave, version 8.4.0",
+  "node": "v22.23.5"
+ },
+ "flows": {
+  "python": {
+   "ok": true,
+   "sets": {
+    "generated sources and vectors": "up to date",
+    "unit tests": "53 passed in 3.57s"
+   },
+   "seconds": 5.2
+  },
+  "rtl": {
+   "ok": true,
+   "sets": {
+    "lane_paper": "PASS vectors/lane_paper.txt: 704 lane products exact",
+    "lane_fine": "PASS vectors/lane_fine.txt: 704 lane products exact",
+    "w16_paper_hann_k4": "PASS vectors/w16_paper_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+    "w16_fine_hann_k4": "PASS vectors/w16_fine_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+    "w10_paper_hamming_k2": "PASS vectors/w10_paper_hamming_k2: 448 samples, 384 PSD words bit-exact, every word at its clock (last at 5020)",
+    "w10_fine_blackman_k2": "PASS vectors/w10_fine_blackman_k2: 448 samples, 384 PSD words bit-exact, every word at its clock (last at 5788)",
+    "w12_paper_rect_k1": "PASS vectors/w12_paper_rect_k1: 320 samples, 512 PSD words bit-exact, every word at its clock (last at 3432)",
+    "w12_fine_hamming_k8": "PASS vectors/w12_fine_hamming_k8: 576 samples, 128 PSD words bit-exact, every word at its clock (last at 6608)",
+    "w24_fine_blackman_k2": "PASS vectors/w24_fine_blackman_k2: 320 samples, 256 PSD words bit-exact, every word at its clock (last at 3944)",
+    "w8_paper_hann_k1": "PASS vectors/w8_paper_hann_k1: 256 samples, 384 PSD words bit-exact, every word at its clock (last at 2638)",
+    "w16_paper_blackman_k4_iq": "PASS vectors/w16_paper_blackman_k4_iq: 576 samples, 256 PSD words bit-exact, every word at its clock (last at 7632)",
+    "w16_fine_rect_k2_stress": "PASS vectors/w16_fine_rect_k2_stress: 320 samples, 256 PSD words bit-exact, every word at its clock (last at 3432)",
+    "w14_paper_hann_k2_gaps": "PASS vectors/w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact, every word at its clock (last at 7980)"
+   },
+   "seconds": 5.8
+  },
+  "lp0": {
+   "ok": true,
+   "sets": {
+    "lane_paper": "PASS vectors/lane_paper.txt: 704 lane products exact",
+    "lane_fine": "PASS vectors/lane_fine.txt: 704 lane products exact",
+    "w16_paper_hann_k4": "PASS vectors/w16_paper_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+    "w16_fine_hann_k4": "PASS vectors/w16_fine_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+    "w10_paper_hamming_k2": "PASS vectors/w10_paper_hamming_k2: 448 samples, 384 PSD words bit-exact, every word at its clock (last at 5020)",
+    "w10_fine_blackman_k2": "PASS vectors/w10_fine_blackman_k2: 448 samples, 384 PSD words bit-exact, every word at its clock (last at 5788)",
+    "w12_paper_rect_k1": "PASS vectors/w12_paper_rect_k1: 320 samples, 512 PSD words bit-exact, every word at its clock (last at 3432)",
+    "w12_fine_hamming_k8": "PASS vectors/w12_fine_hamming_k8: 576 samples, 128 PSD words bit-exact, every word at its clock (last at 6608)",
+    "w24_fine_blackman_k2": "PASS vectors/w24_fine_blackman_k2: 320 samples, 256 PSD words bit-exact, every word at its clock (last at 3944)",
+    "w8_paper_hann_k1": "PASS vectors/w8_paper_hann_k1: 256 samples, 384 PSD words bit-exact, every word at its clock (last at 2638)",
+    "w16_paper_blackman_k4_iq": "PASS vectors/w16_paper_blackman_k4_iq: 576 samples, 256 PSD words bit-exact, every word at its clock (last at 7632)",
+    "w16_fine_rect_k2_stress": "PASS vectors/w16_fine_rect_k2_stress: 320 samples, 256 PSD words bit-exact, every word at its clock (last at 3432)",
+    "w14_paper_hann_k2_gaps": "PASS vectors/w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact, every word at its clock (last at 7980)"
+   },
+   "seconds": 6.0
+  },
+  "lint": {
+   "ok": true,
+   "sets": {
+    "W=8 paper": "PASS no warnings",
+    "W=8 fine": "PASS no warnings",
+    "W=16 paper": "PASS no warnings",
+    "W=16 fine": "PASS no warnings",
+    "W=24 paper": "PASS no warnings",
+    "W=24 fine": "PASS no warnings"
+   },
+   "seconds": 0.7
+  },
+  "hls": {
+   "ok": true,
+   "sets": {
+    "w16_paper_hann_k4": "PASS w16_paper_hann_k4: 896 samples, 384 PSD words bit-exact",
+    "w16_fine_hann_k4": "PASS w16_fine_hann_k4: 896 samples, 384 PSD words bit-exact",
+    "w10_paper_hamming_k2": "PASS w10_paper_hamming_k2: 448 samples, 384 PSD words bit-exact",
+    "w10_fine_blackman_k2": "PASS w10_fine_blackman_k2: 448 samples, 384 PSD words bit-exact",
+    "w12_paper_rect_k1": "PASS w12_paper_rect_k1: 320 samples, 512 PSD words bit-exact",
+    "w12_fine_hamming_k8": "PASS w12_fine_hamming_k8: 576 samples, 128 PSD words bit-exact",
+    "w24_fine_blackman_k2": "PASS w24_fine_blackman_k2: 320 samples, 256 PSD words bit-exact",
+    "w8_paper_hann_k1": "PASS w8_paper_hann_k1: 256 samples, 384 PSD words bit-exact",
+    "w16_paper_blackman_k4_iq": "PASS w16_paper_blackman_k4_iq: 576 samples, 256 PSD words bit-exact",
+    "w16_fine_rect_k2_stress": "PASS w16_fine_rect_k2_stress: 320 samples, 256 PSD words bit-exact",
+    "w14_paper_hann_k2_gaps": "PASS w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact"
+   },
+   "seconds": 7.6,
+   "headers": "stand-in ap_int.h (hls/csim_compat)"
+  },
+  "octave": {
+   "ok": true,
+   "sets": {
+    "lane_paper": "PASS 704 lane products exact",
+    "lane_fine": "PASS 704 lane products exact",
+    "w16_paper_hann_k4": "PASS 896 samples, 384 PSD words bit-exact",
+    "w16_fine_hann_k4": "PASS 896 samples, 384 PSD words bit-exact",
+    "w10_paper_hamming_k2": "PASS 448 samples, 384 PSD words bit-exact",
+    "w10_fine_blackman_k2": "PASS 448 samples, 384 PSD words bit-exact",
+    "w12_paper_rect_k1": "PASS 320 samples, 512 PSD words bit-exact",
+    "w12_fine_hamming_k8": "PASS 576 samples, 128 PSD words bit-exact",
+    "w24_fine_blackman_k2": "PASS 320 samples, 256 PSD words bit-exact",
+    "w8_paper_hann_k1": "PASS 256 samples, 384 PSD words bit-exact",
+    "w16_paper_blackman_k4_iq": "PASS 576 samples, 256 PSD words bit-exact",
+    "w16_fine_rect_k2_stress": "PASS 320 samples, 256 PSD words bit-exact",
+    "w14_paper_hann_k2_gaps": "PASS 704 samples, 512 PSD words bit-exact"
+   },
+   "seconds": 3.2
+  },
+  "js": {
+   "ok": true,
+   "sets": {
+    "sha256": "PASS 24 files and 3 probes agree with Node crypto",
+    "vector_digests": "PASS every file matches vectors/manifest.json",
+    "constants": "PASS normalisers, Gaussian integers, FD and window taps equal the build record",
+    "lane_paper": "PASS 704 lane products, 0 wrong",
+    "lane_fine": "PASS 704 lane products, 0 wrong",
+    "w16_paper_hann_k4": "PASS 896 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w16_fine_hann_k4": "PASS 896 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w10_paper_hamming_k2": "PASS 448 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w10_fine_blackman_k2": "PASS 448 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w12_paper_rect_k1": "PASS 320 samples, 512/512 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w12_fine_hamming_k8": "PASS 576 samples, 128/128 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w24_fine_blackman_k2": "PASS 320 samples, 256/256 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w8_paper_hann_k1": "PASS 256 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w16_paper_blackman_k4_iq": "PASS 576 samples, 256/256 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w16_fine_rect_k2_stress": "PASS 320 samples, 256/256 PSD words, 0 value / 0 clock / 0 bin errors",
+    "w14_paper_hann_k2_gaps": "PASS 704 samples, 512/512 PSD words, 0 value / 0 clock / 0 bin errors",
+    "fault_trunc": "PASS safe scaling truncates instead of von Neumann rounding: caught by 11 of 11 sets",
+    "fault_bfsign": "PASS BF2-2 multiplies by +j instead of -j: caught by 11 of 11 sets",
+    "fault_twsign": "PASS twiddles rotate the wrong way: caught by 11 of 11 sets",
+    "fault_n7": "PASS Table 1 normaliser N7 = 1346 instead of the best four-digit value: caught by 9 of 11 sets",
+    "fault_fd6": "PASS FD filter with six taps instead of eight: caught by 11 of 11 sets",
+    "fault_fdj": "PASS FD filter multiplies by +j instead of -j: caught by 9 of 11 sets",
+    "fault_winlate": "PASS window register one bin late: caught by 11 of 11 sets",
+    "fault_noround": "PASS Save/Add truncates instead of rounding: caught by 9 of 11 sets",
+    "fault_noclear": "PASS Save/Add never clears between groups: caught by 10 of 11 sets",
+    "fault_nom5": "PASS M5 never holds the previous chunk: caught by 11 of 11 sets",
+    "fault_fdlate": "PASS FD phase one clock longer: caught by 11 of 11 sets",
+    "evidence_fresh": "PASS source digest 4e385aaf4fd5 (42 files) and the vectors manifest match",
+    "page": "PASS 368 kB; embeds this evidence and these vectors; loads nothing from the network"
+   },
+   "seconds": 0.6
+  }
+ }
+}

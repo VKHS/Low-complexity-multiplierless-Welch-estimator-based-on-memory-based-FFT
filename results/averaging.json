@@ -1,0 +1,71 @@
+{
+ "w": 16,
+ "window": "hann",
+ "signal": "white",
+ "rows": [
+  {
+   "log2k": 0,
+   "k": 1,
+   "groups": 64,
+   "nstd_exact": 0.9759,
+   "nstd_hw": 0.979,
+   "theory": 1.0,
+   "sqnr_float": 52.482
+  },
+  {
+   "log2k": 1,
+   "k": 2,
+   "groups": 64,
+   "nstd_exact": 0.7205,
+   "nstd_hw": 0.7228,
+   "theory": 0.7169,
+   "sqnr_float": 53.2
+  },
+  {
+   "log2k": 2,
+   "k": 4,
+   "groups": 64,
+   "nstd_exact": 0.5045,
+   "nstd_hw": 0.5053,
+   "theory": 0.5103,
+   "sqnr_float": 53.878
+  },
+  {
+   "log2k": 3,
+   "k": 8,
+   "groups": 64,
+   "nstd_exact": 0.3598,
+   "nstd_hw": 0.3603,
+   "theory": 0.362,
+   "sqnr_float": 54.516
+  },
+  {
+   "log2k": 4,
+   "k": 16,
+   "groups": 64,
+   "nstd_exact": 0.2548,
+   "nstd_hw": 0.2546,
+   "theory": 0.2564,
+   "sqnr_float": 54.79
+  },
+  {
+   "log2k": 5,
+   "k": 32,
+   "groups": 64,
+   "nstd_exact": 0.1791,
+   "nstd_hw": 0.1784,
+   "theory": 0.1815,
+   "sqnr_float": 54.982
+  },
+  {
+   "log2k": 6,
+   "k": 64,
+   "groups": 64,
+   "nstd_exact": 0.1267,
+   "nstd_hw": 0.1261,
+   "theory": 0.1284,
+   "sqnr_float": 55.086
+  }
+ ],
+ "note": "theory: Welch's variance ratio for a Hann window with 50 % overlap, sqrt((1 + 2 rho^2 (K-1)/K) / K), rho = 0.167"
+}

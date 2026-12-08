@@ -1,0 +1,117 @@
+{
+ "chunks": 400,
+ "rows": [
+  {
+   "mode": "paper",
+   "w": 8,
+   "snr": 22.38,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 8,
+   "snr": 22.997,
+   "saturations": 0
+  },
+  {
+   "mode": "paper",
+   "w": 10,
+   "snr": 29.832,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 10,
+   "snr": 34.91,
+   "saturations": 0
+  },
+  {
+   "mode": "paper",
+   "w": 12,
+   "snr": 31.336,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 12,
+   "snr": 46.453,
+   "saturations": 0
+  },
+  {
+   "mode": "paper",
+   "w": 14,
+   "snr": 31.478,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 14,
+   "snr": 54.035,
+   "saturations": 0
+  },
+  {
+   "mode": "paper",
+   "w": 16,
+   "snr": 31.341,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 16,
+   "snr": 55.576,
+   "saturations": 0
+  },
+  {
+   "mode": "paper",
+   "w": 18,
+   "snr": 31.407,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 18,
+   "snr": 55.707,
+   "saturations": 0
+  },
+  {
+   "mode": "paper",
+   "w": 20,
+   "snr": 31.456,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 20,
+   "snr": 55.763,
+   "saturations": 0
+  },
+  {
+   "mode": "paper",
+   "w": 22,
+   "snr": 31.409,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 22,
+   "snr": 55.701,
+   "saturations": 0
+  },
+  {
+   "mode": "paper",
+   "w": 24,
+   "snr": 31.437,
+   "saturations": 0
+  },
+  {
+   "mode": "fine",
+   "w": 24,
+   "snr": 55.708,
+   "saturations": 0
+  }
+ ],
+ "worst_rotation_error_db": {
+  "paper": 22.33,
+  "fine": 52.937
+ }
+}

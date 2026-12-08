@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this estimator or code, please cite the article below."
+title: "Low complexity multiplierless Welch estimator based on memory-based FFT: models, RTL, HLS and experiments"
+authors:
+  - family-names: "Khalili Sadaghiani"
+    given-names: "Abdolvahab"
+    orcid: "https://orcid.org/0000-0003-4870-2768"
+repository-code: "https://github.com/VKHS/low-complexity-multiplierless-welch-estimator-based-on-memory-based-fft"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Low Complexity Multiplierless Welch Estimator Based on Memory-Based FFT"
+  authors:
+    - family-names: "Khalili Sadaghiani"
+      given-names: "AbdolVahab"
+    - family-names: "Sheikhaei"
+      given-names: "Samad"
+    - family-names: "Forouzandeh"
+      given-names: "Behjat"
+  journal: "Journal of Circuits, Systems and Computers"
+  volume: 31
+  issue: 15
+  start: 2220003
+  year: 2022
+  doi: "10.1142/S0218126622200031"

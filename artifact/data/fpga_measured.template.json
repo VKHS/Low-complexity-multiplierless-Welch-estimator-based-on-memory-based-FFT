@@ -1,0 +1,12 @@
+{
+  "_how": "Copy this file to fpga_measured.json and fill every field from the reports of scripts/vivado_synth.tcl (build/vivado_w<W>_<mode>/): lut and ff from utilization.rpt (Slice LUTs, Slice Registers), dsp from the DSP row, fmax_mhz = 1000 / (period - WNS) from timing.rpt, power_mw = total on-chip power from power.rpt (say in config whether it is vectorless or from a SAIF file). Then run python3 scripts/make_artifact.py --assemble. A file with a missing or empty field stops the build; nothing is shown until every field is measured.",
+  "device": "",
+  "tool": "",
+  "config": "",
+  "wl": null,
+  "lut": null,
+  "ff": null,
+  "dsp": null,
+  "fmax_mhz": null,
+  "power_mw": null
+}

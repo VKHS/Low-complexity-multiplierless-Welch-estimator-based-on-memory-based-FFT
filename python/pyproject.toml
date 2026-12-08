@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mbwelch"
+version = "1.0.0"
+description = "Bit-accurate and cycle-accurate models of the low-complexity multiplierless Welch estimator based on a memory-based FFT"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abdolvahab Khalili Sadaghiani" }]
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "scipy>=1.8", "scikit-image>=0.19", "matplotlib>=3.5", "pillow>=9"]
+figures = ["matplotlib>=3.5", "scikit-image>=0.19", "pillow>=9", "scipy>=1.8"]
+
+[tool.setuptools]
+packages = ["mbwelch"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,224 @@
+{
+ "rows": [
+  {
+   "window": "rect",
+   "taps": 1,
+   "coherent_gain": 1.0,
+   "power_gain": 1.0,
+   "enbw_bins": 1.0,
+   "highest_sidelobe_db": -13.2619,
+   "mainlobe_half_width_bins": 1.0,
+   "taps_real": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "taps_int": [
+    16384,
+    0,
+    0
+   ],
+   "highest_sidelobe_db_realised": -13.26,
+   "clocks_per_bin": 2,
+   "accuracy": {
+    "tones/paper/w12": {
+     "exact": 51.947,
+     "float": 52.604
+    },
+    "tones/paper/w16": {
+     "exact": 51.602,
+     "float": 52.204
+    },
+    "tones/fine/w12": {
+     "exact": 55.004,
+     "float": 56.571
+    },
+    "tones/fine/w16": {
+     "exact": 53.728,
+     "float": 54.822
+    },
+    "ecog_like/paper/w12": {
+     "exact": 34.547,
+     "float": 59.94
+    },
+    "ecog_like/paper/w16": {
+     "exact": 34.575,
+     "float": 66.752
+    },
+    "ecog_like/fine/w12": {
+     "exact": 34.401,
+     "float": 61.065
+    },
+    "ecog_like/fine/w16": {
+     "exact": 34.429,
+     "float": 73.438
+    }
+   }
+  },
+  {
+   "window": "hann",
+   "taps": 3,
+   "coherent_gain": 0.5,
+   "power_gain": 0.375,
+   "enbw_bins": 1.5,
+   "highest_sidelobe_db": -31.4676,
+   "mainlobe_half_width_bins": 2.0,
+   "taps_real": [
+    0.5,
+    -0.25,
+    0.0
+   ],
+   "taps_int": [
+    8192,
+    -4096,
+    0
+   ],
+   "highest_sidelobe_db_realised": -31.47,
+   "clocks_per_bin": 2,
+   "accuracy": {
+    "tones/paper/w12": {
+     "exact": 52.279,
+     "float": 53.262
+    },
+    "tones/paper/w16": {
+     "exact": 51.44,
+     "float": 52.266
+    },
+    "tones/fine/w12": {
+     "exact": 52.222,
+     "float": 53.295
+    },
+    "tones/fine/w16": {
+     "exact": 53.295,
+     "float": 54.721
+    },
+    "ecog_like/paper/w12": {
+     "exact": 32.483,
+     "float": 56.286
+    },
+    "ecog_like/paper/w16": {
+     "exact": 32.443,
+     "float": 65.356
+    },
+    "ecog_like/fine/w12": {
+     "exact": 32.231,
+     "float": 54.953
+    },
+    "ecog_like/fine/w16": {
+     "exact": 32.317,
+     "float": 70.618
+    }
+   }
+  },
+  {
+   "window": "hamming",
+   "taps": 3,
+   "coherent_gain": 0.54,
+   "power_gain": 0.3974,
+   "enbw_bins": 1.3628,
+   "highest_sidelobe_db": -42.6181,
+   "mainlobe_half_width_bins": 2.0,
+   "taps_real": [
+    0.54,
+    -0.23,
+    0.0
+   ],
+   "taps_int": [
+    8848,
+    -3768,
+    0
+   ],
+   "highest_sidelobe_db_realised": -42.61,
+   "clocks_per_bin": 2,
+   "accuracy": {
+    "tones/paper/w12": {
+     "exact": 50.868,
+     "float": 51.441
+    },
+    "tones/paper/w16": {
+     "exact": 51.095,
+     "float": 51.754
+    },
+    "tones/fine/w12": {
+     "exact": 54.692,
+     "float": 56.423
+    },
+    "tones/fine/w16": {
+     "exact": 53.965,
+     "float": 55.444
+    },
+    "ecog_like/paper/w12": {
+     "exact": 33.132,
+     "float": 59.301
+    },
+    "ecog_like/paper/w16": {
+     "exact": 33.148,
+     "float": 65.51
+    },
+    "ecog_like/fine/w12": {
+     "exact": 32.968,
+     "float": 60.308
+    },
+    "ecog_like/fine/w16": {
+     "exact": 33.016,
+     "float": 70.712
+    }
+   }
+  },
+  {
+   "window": "blackman",
+   "taps": 5,
+   "coherent_gain": 0.42,
+   "power_gain": 0.3046,
+   "enbw_bins": 1.7268,
+   "highest_sidelobe_db": -58.1089,
+   "mainlobe_half_width_bins": 3.0,
+   "taps_real": [
+    0.42,
+    -0.25,
+    0.04
+   ],
+   "taps_int": [
+    6880,
+    -4096,
+    655
+   ],
+   "highest_sidelobe_db_realised": -57.9,
+   "clocks_per_bin": 3,
+   "accuracy": {
+    "tones/paper/w12": {
+     "exact": 52.391,
+     "float": 53.949
+    },
+    "tones/paper/w16": {
+     "exact": 51.875,
+     "float": 53.317
+    },
+    "tones/fine/w12": {
+     "exact": 51.624,
+     "float": 52.994
+    },
+    "tones/fine/w16": {
+     "exact": 51.933,
+     "float": 53.468
+    },
+    "ecog_like/paper/w12": {
+     "exact": 30.415,
+     "float": 57.102
+    },
+    "ecog_like/paper/w16": {
+     "exact": 30.402,
+     "float": 63.942
+    },
+    "ecog_like/fine/w12": {
+     "exact": 30.26,
+     "float": 58.375
+    },
+    "ecog_like/fine/w16": {
+     "exact": 30.283,
+     "float": 65.019
+    }
+   }
+  }
+ ]
+}

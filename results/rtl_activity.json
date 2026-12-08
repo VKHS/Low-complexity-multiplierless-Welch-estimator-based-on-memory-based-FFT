@@ -1,0 +1,174 @@
+{
+ "set": "w16_paper_hann_k4",
+ "w": 16,
+ "mode": "paper",
+ "window": "hann",
+ "status": "PASS vectors/w16_paper_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+ "status_without_lp": "PASS vectors/w16_paper_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+ "clocks_per_phase": {
+  "LOAD": 896,
+  "FFT": 1778,
+  "M1": 924,
+  "FD": 3216,
+  "WIN": 3227
+ },
+ "chunks": 14,
+ "blocks": {
+  "banks M_1..M_4": {
+   "bits": 288,
+   "toggles": {
+    "LOAD": 18348,
+    "FFT": 115938,
+    "M1": 31011,
+    "FD": 0,
+    "WIN": 0
+   },
+   "total": 165297,
+   "toggles_per_clock": {
+    "LOAD": 20.478,
+    "FFT": 65.207,
+    "M1": 33.562,
+    "FD": 0.0,
+    "WIN": 0.0
+   },
+   "total_without_lp": 183272
+  },
+  "butterfly": {
+   "bits": 384,
+   "toggles": {
+    "LOAD": 0,
+    "FFT": 85557,
+    "M1": 0,
+    "FD": 0,
+    "WIN": 0
+   },
+   "total": 85557,
+   "toggles_per_clock": {
+    "LOAD": 0.0,
+    "FFT": 48.12,
+    "M1": 0.0,
+    "FD": 0.0,
+    "WIN": 0.0
+   },
+   "total_without_lp": 85557
+  },
+  "CCSSI lane": {
+   "bits": 256,
+   "toggles": {
+    "LOAD": 1792,
+    "FFT": 153081,
+    "M1": 1716,
+    "FD": 334382,
+    "WIN": 306291
+   },
+   "total": 797262,
+   "toggles_per_clock": {
+    "LOAD": 2.0,
+    "FFT": 86.097,
+    "M1": 1.857,
+    "FD": 103.975,
+    "WIN": 94.915
+   },
+   "total_without_lp": 825048
+  },
+  "M_5, D and Y buffers": {
+   "bits": 192,
+   "toggles": {
+    "LOAD": 1182,
+    "FFT": 37124,
+    "M1": 52045,
+    "FD": 109851,
+    "WIN": 111877
+   },
+   "total": 312079,
+   "toggles_per_clock": {
+    "LOAD": 1.319,
+    "FFT": 20.88,
+    "M1": 56.326,
+    "FD": 34.158,
+    "WIN": 34.669
+   },
+   "total_without_lp": 475067
+  },
+  "FD shift register": {
+   "bits": 256,
+   "toggles": {
+    "LOAD": 0,
+    "FFT": 0,
+    "M1": 0,
+    "FD": 93864,
+    "WIN": 0
+   },
+   "total": 93864,
+   "toggles_per_clock": {
+    "LOAD": 0.0,
+    "FFT": 0.0,
+    "M1": 0.0,
+    "FD": 29.187,
+    "WIN": 0.0
+   },
+   "total_without_lp": 93864
+  },
+  "window register": {
+   "bits": 192,
+   "toggles": {
+    "LOAD": 0,
+    "FFT": 0,
+    "M1": 0,
+    "FD": 0,
+    "WIN": 159601
+   },
+   "total": 159601,
+   "toggles_per_clock": {
+    "LOAD": 0.0,
+    "FFT": 0.0,
+    "M1": 0.0,
+    "FD": 0.0,
+    "WIN": 49.458
+   },
+   "total_without_lp": 159601
+  },
+  "square, Save/Add": {
+   "bits": 192,
+   "toggles": {
+    "LOAD": 48,
+    "FFT": 0,
+    "M1": 0,
+    "FD": 0,
+    "WIN": 71657
+   },
+   "total": 71705,
+   "toggles_per_clock": {
+    "LOAD": 0.054,
+    "FFT": 0.0,
+    "M1": 0.0,
+    "FD": 0.0,
+    "WIN": 22.205
+   },
+   "total_without_lp": 71939
+  },
+  "control": {
+   "bits": 47,
+   "toggles": {
+    "LOAD": 66,
+    "FFT": 4788,
+    "M1": 1862,
+    "FD": 7931,
+    "WIN": 9548
+   },
+   "total": 24195,
+   "toggles_per_clock": {
+    "LOAD": 0.074,
+    "FFT": 2.693,
+    "M1": 2.015,
+    "FD": 2.466,
+    "WIN": 2.959
+   },
+   "total_without_lp": 24195
+  }
+ },
+ "total": 1709560,
+ "total_without_lp": 1918543,
+ "tool": "Icarus Verilog version 12.0 (stable) ()",
+ "note": "bit changes of the listed registers and memory ports, counted at every clock in Icarus Verilog; LP = 1: read enables, lane clock enables, operand isolation; LP = 0: free-running"
+}
