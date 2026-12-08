@@ -1,6 +1,6 @@
 # Low-complexity multiplierless Welch estimator based on a memory-based FFT
 
-[![ci](https://github.com/VKHS/low-complexity-multiplierless-welch-estimator-based-on-memory-based-fft/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/low-complexity-multiplierless-welch-estimator-based-on-memory-based-fft/actions/workflows/ci.yml)
+[![ci](https://github.com/VKHS/Low-complexity-multiplierless-welch-estimator-based-on-memory-based-FFT/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Low-complexity-multiplierless-welch-estimator-based-on-memory-based-FFT/actions/workflows/ci.yml)
 [![paper](https://img.shields.io/badge/doi-10.1142%2FS0218126622200031-blue)](https://doi.org/10.1142/S0218126622200031)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -326,8 +326,8 @@ compares it with the committed build record.
 ## Quick start
 
 ```bash
-git clone https://github.com/VKHS/low-complexity-multiplierless-welch-estimator-based-on-memory-based-fft.git
-cd low-complexity-multiplierless-welch-estimator-based-on-memory-based-fft
+git clone https://github.com/VKHS/Low-complexity-multiplierless-welch-estimator-based-on-memory-based-FFT.git
+cd Low-complexity-multiplierless-welch-estimator-based-on-memory-based-FFT
 pip install -e "python[test,figures]"
 
 bash scripts/smoke_test.sh            # everything the installed tools can run (Python, g++, Icarus, Verilator, Octave, Node)

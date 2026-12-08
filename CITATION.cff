@@ -5,7 +5,7 @@ authors:
   - family-names: "Khalili Sadaghiani"
     given-names: "Abdolvahab"
     orcid: "https://orcid.org/0000-0003-4870-2768"
-repository-code: "https://github.com/VKHS/low-complexity-multiplierless-welch-estimator-based-on-memory-based-fft"
+repository-code: "https://github.com/VKHS/Low-complexity-multiplierless-welch-estimator-based-on-memory-based-FFT"
 license: MIT
 preferred-citation:
   type: article
