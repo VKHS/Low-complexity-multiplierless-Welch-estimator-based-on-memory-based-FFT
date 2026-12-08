@@ -171,10 +171,11 @@ def build() -> str:
     s += ["## 10. Synthesis (Yosys) and FPGA figures", ""]
     if ys:
         s += [f"`{ys[0]['command']}`, {ys[0]['tool']}. Yosys cell counts, not Vivado results.", "",
-              table(["W", "constants", "LUT", "of which the lane", "FF", "CARRY4", "MUXF7", "LUTRAM cells", "RAMB18E1", "DSP48E1"],
+              table(["W", "constants", "LUT", "of which the lane", "FF", "CARRY4", "MUXF7", "LUTRAM cells", "RAMB18E1",
+                     "RAMB36E1", "DSP48E1"],
                     [[r["w"], r["mode"], f"{r['total']['LUT']:,}", f"{r['modules']['mbw_lane'][0]['LUT']:,}", f"{r['total']['FF']:,}",
                       r["total"]["CARRY4"], r["total"]["MUXF7"], r["total"]["LUTRAM_cells"], r["total"]["RAMB18E1"],
-                      r["total"]["DSP48E1"]] for r in ys]), ""]
+                      r["total"]["RAMB36E1"], r["total"]["DSP48E1"]] for r in ys]), ""]
     t5 = PAPER["table5"]
     s += ["Table 5 of the paper (*quoted*, Artix-7) and this repository's RTL:", "",
           table(["design", "DSP", "LUT", "FF", "Msps", "mW"],
@@ -209,7 +210,96 @@ def build() -> str:
                                                          if not m["results"][x].startswith("0 value") else
                                                          m["results"][x].split(", ")[1].replace(" errors", "")) for x in mut["sets"]]
                      for m in mut["mutants"]], ["---", "---"] + ["---:"] * len(mut["sets"])), ""]
+    s += lanes_section()
     return "\n".join(s).rstrip() + "\n"
+
+
+LANE = {"paper": "CCSSI, Table 1", "fine": "CCSSI, fine", "mult": "multiplier (DSP)", "mult_lut": "multiplier (LUTs)",
+        "cordic": "CORDIC"}
+
+
+def lanes_section() -> list:
+    me, la = load("methods"), load("lanes")
+    if not me:
+        return []
+    ni = me["cordic"]["ni"]
+    s = ["## 13. Ordinary multiplication, CORDIC and CCSSI", "",
+         "The same estimator with four lanes of the same ports, latency and output scale (`rtl/mbw_lane.v` with the "
+         f"paper's or the fine constants, `rtl/mbw_lane_mult.v`, `rtl/mbw_lane_cordic.v` with {ni} micro-rotations and "
+         f"{me['cordic']['guard']} guard bits); `results/methods.json` (`python -m mbwelch experiments --only=methods`) "
+         "and `results/lanes.json` (`python3 scripts/compare_lanes.py --synth --activity --full`).", "",
+         f"CORDIC micro-rotations for the same worst rotation error: {me['cordic']['equal_accuracy']['paper']} (paper's "
+         f"constants), {me['cordic']['equal_accuracy']['fine']} (fine constants). CORDIC gain K = "
+         f"{me['cordic']['gain']} realised as {me['cordic']['k']} / 2^14.", ""]
+    ws = sorted({r["w"] for r in me["fft"]})
+    rows = []
+    for m in me["methods"]:
+        rot = me["rotation"][m]
+        rows.append([LANE[m] if m != "mult" else "multiplier", f"{rot['max']:.2e}",
+                     f(max(abs(x) for x in rot["angle_error_deg"]), 3) + "°", f"{max(abs(x) for x in rot['gain_error']):.1e}"]
+                    + [f(next(r["snr"] for r in me["fft"] if r["method"] == m and r["w"] == w)) for w in ws])
+    s += ["FFT alone: worst rotation error, its angle and gain parts, and the SNR of the 64-point FFT "
+          f"({me['fft_chunks']} random chunks) against W.", "",
+          table(["lane", "worst error", "angle", "gain"] + [f"W = {w}" for w in ws], rows), ""]
+    sw = [12, 16, 24]
+    rows = []
+    for sig in dict.fromkeys(r["signal"] for r in me["psd"]):
+        for m in me["methods"]:
+            g = {r["w"]: r for r in me["psd"] if r["signal"] == sig and r["method"] == m}
+            rows.append([SIG[sig], LANE[m] if m != "mult" else "multiplier"]
+                        + [f"{f(g[w]['sqnr_float'])} / {f(g[w]['sqnr_exact'])}" for w in sw])
+    s += [f"Whole estimator: PSD SQNR in dB against the float model / against exact Welch (Hann, K = {me['k']}, "
+          f"{me['chunks']} chunks).", "",
+          table(["signal", "lane"] + [f"W = {w}" for w in sw], rows, ["---", "---"] + ["---:"] * len(sw)), ""]
+    if la:
+        cs = {x["NI"]: x for x in la.get("cordic_sweep", [])}
+        rows = [[x["ni"], f"{x['max_error']:.2e}", x["k"], x["adders"], f(x["fft_snr_w16"]), f(x["fft_snr_w24"]),
+                 cs[x["ni"]]["LUT"] if x["ni"] in cs else "–", cs[x["ni"]]["path_cells"] if x["ni"] in cs else "–"]
+                for x in me["cordic_sweep"]]
+        s += ["Design space of the CORDIC lane (W = 16 for the synthesis): worst rotation error, gain constant, adders "
+              "of the lane, FFT SNR, Yosys LUTs and cells on the longest path.", "",
+              table(["micro-rotations", "worst error", "K × 2^14", "adders", "FFT SNR W = 16", "FFT SNR W = 24", "LUT",
+                     "path cells"], rows), ""]
+        l16 = {x["variant"]: x for x in la.get("lanes", []) if x["w"] == 16}
+        ms = {x["cb"]: x for x in la.get("mult_sweep", [])}
+        if "mult_lut" in l16:
+            ms[me["mult"]["cb"]] = l16["mult_lut"]
+        rows = [[x["cb"], f"{x['max_error']:.2e}", f(x["fft_snr_w16"]), f(x["fft_snr_w24"]),
+                 ms[x["cb"]]["LUT"] if x["cb"] in ms else "–", ms[x["cb"]]["path_cells"] if x["cb"] in ms else "–"]
+                for x in me["mult_sweep"]]
+        s += ["Design space of the multiplier lane: coefficient fraction bits (LUT multipliers, `synth_xilinx -nodsp`, W = 16 "
+              f"for the synthesis; {me['mult']['cb']} bits is the multiplier lane of the estimator).", "",
+              table(["coefficient bits", "worst error", "FFT SNR W = 16", "FFT SNR W = 24", "LUT", "path cells"], rows), ""]
+        s += [f"The lanes alone, `synth_xilinx -family xc7 -flatten` ({la['tools'].get('yosys', '')}); path cells: LUT, CARRY4 "
+              "and MUXF cells on the longest register-to-register path (Yosys `ltp`; DSP slices and flip-flops end a path). "
+              "Yosys counts, not Vivado results.", "",
+              table(["lane", "W", "LUT", "FF", "CARRY4", "MUXF7 + MUXF8", "DSP48E1", "path cells"],
+                    [[LANE[x["variant"]], x["w"], f"{x['LUT']:,}", x["FF"], x["CARRY4"], x["MUXF7"] + x["MUXF8"],
+                      x["DSP48E1"], x["path_cells"]] for x in sorted(la["lanes"], key=lambda x: (x["w"], x["variant"]))],
+                    ["---"] + ["---:"] * 7), ""]
+        if la.get("top"):
+            s += ["The whole estimator (`mbw_top`) with each lane.", "",
+                  table(["lane", "W", "LUT", "of which the lane", "FF", "CARRY4", "block RAM", "DSP48E1"],
+                        [[LANE[x["variant"]], x["w"], f"{x['LUT']:,}", f"{x['lane_LUT']:,}", f"{x['FF']:,}", x["CARRY4"],
+                          f"{x['RAMB18E1']} RAMB18" if x["RAMB18E1"] else (f"{x['RAMB36E1']} RAMB36" if x["RAMB36E1"] else "–"),
+                          x["DSP48E1"]] for x in sorted(la["top"], key=lambda x: (x["w"], x["variant"]))],
+                        ["---"] + ["---:"] * 7), ""]
+        if la.get("activity"):
+            a = la["activity"]
+            s += [f"Net toggles per lane operation, {a['ops']} operations of an estimator run (ECoG-like, W = 16): "
+                  f"{a['note']}.", "",
+                  table(["lane", "nets", "net bits", "toggles", "toggles per operation"],
+                        [[LANE[x["variant"]], x["nets"], x["net_bits"], f"{x['toggles']:,}", f(x["toggles_per_op"])]
+                         for x in a["rows"]]), ""]
+        lf, se = la.get("lane_files"), la.get("stream_errors")
+        if lf and se:
+            s += [f"Twiddle error on the lane files ({lf['twiddle_lines']} twiddles of the same {lf['lines']} inputs, relative "
+                  f"to |v|) and on the {se['twiddles']} twiddles of an estimator run at W = 16 (output LSBs after the rounding).",
+                  "", table(["lane", "relative max", "relative rms", "LSB max", "LSB rms"],
+                            [[LANE[m] if m != "mult" else "multiplier", f"{lf['methods'][m]['rel_max']:.2e}",
+                              f"{lf['methods'][m]['rel_rms']:.2e}", f(se[m]["max_lsb"], 2), f(se[m]["rms_lsb"], 2)]
+                             for m in me["methods"]]), ""]
+    return s
 
 
 def main() -> int:

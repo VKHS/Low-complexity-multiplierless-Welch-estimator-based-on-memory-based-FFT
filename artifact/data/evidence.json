@@ -3,8 +3,8 @@
   "repository": "low-complexity-multiplierless-welch-estimator-based-on-memory-based-fft",
   "package_version": "1.0.0",
   "source": {
-   "sha256": "4e385aaf4fd55175510109d09bb0b146ccb4cb0598c4c3074febb20b7e85987b",
-   "files": 42,
+   "sha256": "59e80e2824ac0e043ca9a6fe9794baf444cb5cfaf9cf74f6764e0e7be16277f5",
+   "files": 45,
    "globs": [
     "python/mbwelch/*.py",
     "rtl/*.v",
@@ -16,10 +16,10 @@
    ]
   },
   "vectors": {
-   "manifest_sha256": "4244ab73ee1765517a03cb7ab14dd51c39e29e3d3376ba53bcd1d794f5ae4665",
-   "sets": 11,
-   "psd_words": 3840,
-   "lane_products": 1408
+   "manifest_sha256": "bfb6fffb774a9075e256e581c79632294e6918d466adf3385be9286cb8d223df",
+   "sets": 15,
+   "psd_words": 5248,
+   "lane_products": 2816
   },
   "environment": {
    "python": "3.13.18",
@@ -490,6 +490,173 @@
      655
     ]
    }
+  },
+  "mult": {
+   "cb": 14,
+   "rom": [
+    [
+     16384,
+     0
+    ],
+    [
+     16305,
+     1606
+    ],
+    [
+     16069,
+     3196
+    ],
+    [
+     15679,
+     4756
+    ],
+    [
+     15137,
+     6270
+    ],
+    [
+     14449,
+     7723
+    ],
+    [
+     13623,
+     9102
+    ],
+    [
+     12665,
+     10394
+    ],
+    [
+     11585,
+     11585
+    ],
+    [
+     10432,
+     0
+    ],
+    [
+     3472,
+     0
+    ],
+    [
+     2086,
+     0
+    ],
+    [
+     1488,
+     0
+    ],
+    [
+     16384,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     8192,
+     0
+    ],
+    [
+     -4096,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     8848,
+     0
+    ],
+    [
+     -3768,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     6880,
+     0
+    ],
+    [
+     -4096,
+     0
+    ],
+    [
+     655,
+     0
+    ]
+   ]
+  },
+  "cordic": {
+   "ni": 10,
+   "guard": 4,
+   "aw": 16,
+   "theta": [
+    0,
+    6434,
+    12868,
+    19302,
+    25736,
+    32170,
+    38604,
+    45038,
+    51472
+   ],
+   "atan": [
+    51472,
+    30386,
+    16055,
+    8150,
+    4091,
+    2047,
+    1024,
+    512,
+    256,
+    128,
+    64,
+    32,
+    16,
+    8,
+    4,
+    2
+   ],
+   "k": 9952,
+   "scale_table": [
+    16384,
+    9952,
+    9952,
+    9952,
+    9952,
+    9952,
+    9952,
+    9952,
+    9952,
+    10432,
+    3472,
+    2086,
+    1488,
+    16384,
+    0,
+    0,
+    8192,
+    -4096,
+    0,
+    8848,
+    -3768,
+    0,
+    6880,
+    -4096,
+    655
+   ]
   }
  },
  "schedule": {
@@ -5038,7 +5205,7 @@
    {
     "w": 8,
     "mode": "paper",
-    "LUT": 3314,
+    "LUT": 3313,
     "FF": 1153,
     "CARRY4": 318,
     "LUTRAM_cells": 48,
@@ -5062,7 +5229,7 @@
    {
     "w": 10,
     "mode": "paper",
-    "LUT": 3785,
+    "LUT": 3782,
     "FF": 1337,
     "CARRY4": 345,
     "LUTRAM_cells": 58,
@@ -5074,19 +5241,19 @@
    {
     "w": 10,
     "mode": "fine",
-    "LUT": 4127,
+    "LUT": 4066,
     "FF": 1342,
     "CARRY4": 345,
     "LUTRAM_cells": 58,
     "RAMB18E1": 0,
     "DSP48E1": 0,
-    "lane_lut": 2036,
+    "lane_lut": 1974,
     "tool": "Yosys 0.33 (git sha1 2584903a060)"
    },
    {
     "w": 12,
     "mode": "paper",
-    "LUT": 4217,
+    "LUT": 4220,
     "FF": 1473,
     "CARRY4": 402,
     "LUTRAM_cells": 32,
@@ -5098,7 +5265,7 @@
    {
     "w": 12,
     "mode": "fine",
-    "LUT": 4541,
+    "LUT": 4539,
     "FF": 1478,
     "CARRY4": 414,
     "LUTRAM_cells": 32,
@@ -5110,7 +5277,7 @@
    {
     "w": 16,
     "mode": "paper",
-    "LUT": 4948,
+    "LUT": 4968,
     "FF": 1825,
     "CARRY4": 480,
     "LUTRAM_cells": 46,
@@ -5122,13 +5289,13 @@
    {
     "w": 16,
     "mode": "fine",
-    "LUT": 5477,
+    "LUT": 5365,
     "FF": 1830,
     "CARRY4": 492,
     "LUTRAM_cells": 46,
     "RAMB18E1": 2,
     "DSP48E1": 0,
-    "lane_lut": 2584,
+    "lane_lut": 2450,
     "tool": "Yosys 0.33 (git sha1 2584903a060)"
    },
    {
@@ -5146,13 +5313,13 @@
    {
     "w": 24,
     "mode": "fine",
-    "LUT": 7074,
+    "LUT": 6844,
     "FF": 2534,
     "CARRY4": 666,
     "LUTRAM_cells": 64,
     "RAMB18E1": 0,
     "DSP48E1": 0,
-    "lane_lut": 3302,
+    "lane_lut": 3072,
     "tool": "Yosys 0.33 (git sha1 2584903a060)"
    }
   ],
@@ -5279,6 +5446,2379 @@
    }
   ]
  },
+ "methods": {
+  "label": {
+   "paper": "CCSSI, paper's constants (Table 1)",
+   "fine": "CCSSI, fine constants",
+   "mult": "ordinary multiplication",
+   "cordic": "CORDIC"
+  },
+  "cordic": {
+   "ni": 10,
+   "guard": 4,
+   "aw": 16,
+   "k": 9952,
+   "gain": 0.607253321,
+   "equal_accuracy": {
+    "paper": 5,
+    "fine": 10
+   }
+  },
+  "rotation": {
+   "paper": {
+    "max": 0.076472428,
+    "error": [
+     0.0,
+     0.001833449,
+     0.001368437,
+     0.003073274,
+     0.002105981,
+     0.027227234,
+     0.048612846,
+     0.076472428,
+     0.005417454
+    ]
+   },
+   "fine": {
+    "max": 0.002255089,
+    "error": [
+     0.0,
+     0.001683979,
+     0.001047279,
+     0.000259138,
+     0.002255089,
+     0.000948593,
+     0.001046257,
+     0.001701929,
+     0.000193134
+    ]
+   },
+   "mult": {
+    "max": 3.2925e-05,
+    "error": [
+     0.0,
+     8.403e-06,
+     2.4724e-05,
+     2.9915e-05,
+     1.1902e-05,
+     3.2925e-05,
+     3.0812e-05,
+     6.133e-06,
+     2.05e-05
+    ]
+   },
+   "cordic": {
+    "max": 0.001949113,
+    "error": [
+     0.0,
+     0.000546781,
+     0.00104995,
+     0.001713683,
+     0.000960552,
+     0.000377667,
+     0.001415226,
+     0.001949113,
+     0.001326282
+    ]
+   }
+  },
+  "fft": [
+   {
+    "method": "paper",
+    "w": 8,
+    "snr": 22.38,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 8,
+    "snr": 22.997,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 8,
+    "snr": 22.985,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 8,
+    "snr": 22.993,
+    "saturations": 0
+   },
+   {
+    "method": "paper",
+    "w": 10,
+    "snr": 29.832,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 10,
+    "snr": 34.91,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 10,
+    "snr": 34.917,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 10,
+    "snr": 34.898,
+    "saturations": 0
+   },
+   {
+    "method": "paper",
+    "w": 12,
+    "snr": 31.336,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 12,
+    "snr": 46.453,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 12,
+    "snr": 47.024,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 12,
+    "snr": 46.627,
+    "saturations": 0
+   },
+   {
+    "method": "paper",
+    "w": 14,
+    "snr": 31.478,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 14,
+    "snr": 54.035,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 14,
+    "snr": 59.127,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 14,
+    "snr": 55.246,
+    "saturations": 0
+   },
+   {
+    "method": "paper",
+    "w": 16,
+    "snr": 31.341,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 16,
+    "snr": 55.576,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 16,
+    "snr": 71.039,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 16,
+    "snr": 57.261,
+    "saturations": 0
+   },
+   {
+    "method": "paper",
+    "w": 18,
+    "snr": 31.407,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 18,
+    "snr": 55.707,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 18,
+    "snr": 82.686,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 18,
+    "snr": 57.462,
+    "saturations": 0
+   },
+   {
+    "method": "paper",
+    "w": 20,
+    "snr": 31.456,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 20,
+    "snr": 55.763,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 20,
+    "snr": 90.886,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 20,
+    "snr": 57.479,
+    "saturations": 0
+   },
+   {
+    "method": "paper",
+    "w": 22,
+    "snr": 31.409,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 22,
+    "snr": 55.701,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 22,
+    "snr": 92.701,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 22,
+    "snr": 57.456,
+    "saturations": 0
+   },
+   {
+    "method": "paper",
+    "w": 24,
+    "snr": 31.437,
+    "saturations": 0
+   },
+   {
+    "method": "fine",
+    "w": 24,
+    "snr": 55.708,
+    "saturations": 0
+   },
+   {
+    "method": "mult",
+    "w": 24,
+    "snr": 92.852,
+    "saturations": 0
+   },
+   {
+    "method": "cordic",
+    "w": 24,
+    "snr": 57.505,
+    "saturations": 0
+   }
+  ],
+  "psd": [
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 8,
+    "sqnr_exact": 30.237,
+    "sqnr_float": 32.167,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 8,
+    "sqnr_exact": 30.676,
+    "sqnr_float": 32.701,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 8,
+    "sqnr_exact": 30.681,
+    "sqnr_float": 32.745,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 8,
+    "sqnr_exact": 30.973,
+    "sqnr_float": 33.03,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 10,
+    "sqnr_exact": 34.448,
+    "sqnr_float": 46.933,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 10,
+    "sqnr_exact": 34.107,
+    "sqnr_float": 45.797,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 10,
+    "sqnr_exact": 34.151,
+    "sqnr_float": 46.072,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 10,
+    "sqnr_exact": 34.256,
+    "sqnr_float": 46.119,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 12,
+    "sqnr_exact": 34.855,
+    "sqnr_float": 58.581,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 12,
+    "sqnr_exact": 34.697,
+    "sqnr_float": 58.747,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 12,
+    "sqnr_exact": 34.73,
+    "sqnr_float": 58.112,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 12,
+    "sqnr_exact": 34.754,
+    "sqnr_float": 59.105,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 14,
+    "sqnr_exact": 34.809,
+    "sqnr_float": 66.084,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 14,
+    "sqnr_exact": 34.659,
+    "sqnr_float": 68.999,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 14,
+    "sqnr_exact": 34.763,
+    "sqnr_float": 70.745,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 14,
+    "sqnr_exact": 34.793,
+    "sqnr_float": 70.666,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 16,
+    "sqnr_exact": 34.813,
+    "sqnr_float": 67.195,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 16,
+    "sqnr_exact": 34.677,
+    "sqnr_float": 73.057,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 16,
+    "sqnr_exact": 34.752,
+    "sqnr_float": 81.711,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 16,
+    "sqnr_exact": 34.784,
+    "sqnr_float": 78.954,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 18,
+    "sqnr_exact": 34.811,
+    "sqnr_float": 67.364,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 18,
+    "sqnr_exact": 34.674,
+    "sqnr_float": 72.878,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 18,
+    "sqnr_exact": 34.749,
+    "sqnr_float": 87.061,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 18,
+    "sqnr_exact": 34.787,
+    "sqnr_float": 80.932,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 20,
+    "sqnr_exact": 34.811,
+    "sqnr_float": 67.339,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 20,
+    "sqnr_exact": 34.674,
+    "sqnr_float": 72.895,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 20,
+    "sqnr_exact": 34.749,
+    "sqnr_float": 88.651,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 20,
+    "sqnr_exact": 34.787,
+    "sqnr_float": 81.137,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 22,
+    "sqnr_exact": 34.811,
+    "sqnr_float": 67.349,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 22,
+    "sqnr_exact": 34.674,
+    "sqnr_float": 72.888,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 22,
+    "sqnr_exact": 34.749,
+    "sqnr_float": 88.714,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 22,
+    "sqnr_exact": 34.787,
+    "sqnr_float": 81.231,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "paper",
+    "w": 24,
+    "sqnr_exact": 34.811,
+    "sqnr_float": 67.351,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "fine",
+    "w": 24,
+    "sqnr_exact": 34.674,
+    "sqnr_float": 72.888,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "mult",
+    "w": 24,
+    "sqnr_exact": 34.749,
+    "sqnr_float": 88.712,
+    "saturations": 0
+   },
+   {
+    "signal": "ecog_like",
+    "method": "cordic",
+    "w": 24,
+    "sqnr_exact": 34.787,
+    "sqnr_float": 81.22,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 8,
+    "sqnr_exact": 29.146,
+    "sqnr_float": 29.112,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 8,
+    "sqnr_exact": 29.091,
+    "sqnr_float": 29.055,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 8,
+    "sqnr_exact": 29.283,
+    "sqnr_float": 29.246,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 8,
+    "sqnr_exact": 29.211,
+    "sqnr_float": 29.175,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 10,
+    "sqnr_exact": 44.585,
+    "sqnr_float": 44.616,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 10,
+    "sqnr_exact": 45.813,
+    "sqnr_float": 45.873,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 10,
+    "sqnr_exact": 44.989,
+    "sqnr_float": 45.004,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 10,
+    "sqnr_exact": 45.702,
+    "sqnr_float": 45.732,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 12,
+    "sqnr_exact": 49.539,
+    "sqnr_float": 50.025,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 12,
+    "sqnr_exact": 53.737,
+    "sqnr_float": 55.306,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 12,
+    "sqnr_exact": 56.208,
+    "sqnr_float": 59.297,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 12,
+    "sqnr_exact": 55.433,
+    "sqnr_float": 57.859,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 14,
+    "sqnr_exact": 51.004,
+    "sqnr_float": 51.769,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 14,
+    "sqnr_exact": 53.728,
+    "sqnr_float": 55.307,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 14,
+    "sqnr_exact": 58.67,
+    "sqnr_float": 71.104,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 14,
+    "sqnr_exact": 58.1,
+    "sqnr_float": 65.693,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 16,
+    "sqnr_exact": 51.224,
+    "sqnr_float": 52.037,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 16,
+    "sqnr_exact": 53.462,
+    "sqnr_float": 54.945,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 16,
+    "sqnr_exact": 58.918,
+    "sqnr_float": 84.062,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 16,
+    "sqnr_exact": 58.308,
+    "sqnr_float": 66.84,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 18,
+    "sqnr_exact": 51.291,
+    "sqnr_float": 52.118,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 18,
+    "sqnr_exact": 53.388,
+    "sqnr_float": 54.839,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 18,
+    "sqnr_exact": 58.929,
+    "sqnr_float": 95.23,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 18,
+    "sqnr_exact": 58.389,
+    "sqnr_float": 67.445,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 20,
+    "sqnr_exact": 51.309,
+    "sqnr_float": 52.139,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 20,
+    "sqnr_exact": 53.381,
+    "sqnr_float": 54.828,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 20,
+    "sqnr_exact": 58.928,
+    "sqnr_float": 105.649,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 20,
+    "sqnr_exact": 58.406,
+    "sqnr_float": 67.592,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 22,
+    "sqnr_exact": 51.308,
+    "sqnr_float": 52.139,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 22,
+    "sqnr_exact": 53.382,
+    "sqnr_float": 54.83,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 22,
+    "sqnr_exact": 58.927,
+    "sqnr_float": 110.896,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 22,
+    "sqnr_exact": 58.408,
+    "sqnr_float": 67.614,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "paper",
+    "w": 24,
+    "sqnr_exact": 51.309,
+    "sqnr_float": 52.14,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "fine",
+    "w": 24,
+    "sqnr_exact": 53.381,
+    "sqnr_float": 54.83,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "mult",
+    "w": 24,
+    "sqnr_exact": 58.928,
+    "sqnr_float": 112.245,
+    "saturations": 0
+   },
+   {
+    "signal": "tones",
+    "method": "cordic",
+    "w": 24,
+    "sqnr_exact": 58.409,
+    "sqnr_float": 67.621,
+    "saturations": 0
+   }
+  ],
+  "cost": {
+   "paper": {
+    "multipliers": 0,
+    "adders": 12,
+    "depth1": 2,
+    "depth2": 2,
+    "rom_bits": 780,
+    "rom": "9 Gaussian integers (2 terms per coefficient), 25 normalisers / taps (4 terms)",
+    "operand_bits": 19,
+    "max_error": 0.07647242821608317
+   },
+   "fine": {
+    "multipliers": 0,
+    "adders": 12,
+    "depth1": 2,
+    "depth2": 2,
+    "rom_bits": 780,
+    "rom": "9 Gaussian integers (2 terms per coefficient), 25 normalisers / taps (4 terms)",
+    "operand_bits": 19,
+    "max_error": 0.002255088686870785
+   },
+   "mult": {
+    "multipliers": 4,
+    "multiplier_size": "19 x 16",
+    "adders": 2,
+    "depth1": 0,
+    "depth2": 1,
+    "rom_bits": 800,
+    "rom": "25 coefficients C + jS, 16 + 16 bits",
+    "operand_bits": 19,
+    "max_error": 3.292478849583878e-05
+   },
+   "cordic": {
+    "multipliers": 0,
+    "adders": 36,
+    "depth1": 10,
+    "depth2": 2,
+    "rom_bits": 913,
+    "rom": "9 angles, 10 arctangents (16 fraction bits), 25 normalisers / taps",
+    "operand_bits": 24,
+    "max_error": 0.0019491134282403734
+   }
+  },
+  "cordic_sweep": [
+   {
+    "ni": 1,
+    "max_error": 0.675624047,
+    "k": 11648,
+    "adders": 9,
+    "fft_snr_w16": 8.186,
+    "fft_snr_w24": 8.27
+   },
+   {
+    "ni": 2,
+    "max_error": 0.459546861,
+    "k": 10364,
+    "adders": 12,
+    "fft_snr_w16": 10.36,
+    "fft_snr_w24": 10.484
+   },
+   {
+    "ni": 3,
+    "max_error": 0.218182347,
+    "k": 10048,
+    "adders": 15,
+    "fft_snr_w16": 14.924,
+    "fft_snr_w24": 15.024
+   },
+   {
+    "ni": 4,
+    "max_error": 0.102911154,
+    "k": 9976,
+    "adders": 18,
+    "fft_snr_w16": 21.963,
+    "fft_snr_w24": 22.075
+   },
+   {
+    "ni": 5,
+    "max_error": 0.058539903,
+    "k": 9952,
+    "adders": 21,
+    "fft_snr_w16": 28.614,
+    "fft_snr_w24": 28.737
+   },
+   {
+    "ni": 6,
+    "max_error": 0.027319128,
+    "k": 9952,
+    "adders": 24,
+    "fft_snr_w16": 35.411,
+    "fft_snr_w24": 35.276
+   },
+   {
+    "ni": 7,
+    "max_error": 0.015366019,
+    "k": 9952,
+    "adders": 27,
+    "fft_snr_w16": 39.243,
+    "fft_snr_w24": 39.307
+   },
+   {
+    "ni": 8,
+    "max_error": 0.007555919,
+    "k": 9952,
+    "adders": 30,
+    "fft_snr_w16": 44.787,
+    "fft_snr_w24": 44.926
+   },
+   {
+    "ni": 9,
+    "max_error": 0.003654852,
+    "k": 9952,
+    "adders": 33,
+    "fft_snr_w16": 51.663,
+    "fft_snr_w24": 51.795
+   },
+   {
+    "ni": 10,
+    "max_error": 0.001949113,
+    "k": 9952,
+    "adders": 36,
+    "fft_snr_w16": 57.342,
+    "fft_snr_w24": 57.537
+   },
+   {
+    "ni": 11,
+    "max_error": 0.000992303,
+    "k": 9952,
+    "adders": 39,
+    "fft_snr_w16": 63.802,
+    "fft_snr_w24": 64.698
+   },
+   {
+    "ni": 12,
+    "max_error": 0.000541167,
+    "k": 9952,
+    "adders": 42,
+    "fft_snr_w16": 64.516,
+    "fft_snr_w24": 65.681
+   },
+   {
+    "ni": 13,
+    "max_error": 0.000359002,
+    "k": 9952,
+    "adders": 45,
+    "fft_snr_w16": 65.895,
+    "fft_snr_w24": 67.533
+   },
+   {
+    "ni": 14,
+    "max_error": 0.000299215,
+    "k": 9952,
+    "adders": 48,
+    "fft_snr_w16": 66.329,
+    "fft_snr_w24": 68.141
+   },
+   {
+    "ni": 15,
+    "max_error": 0.000282505,
+    "k": 9952,
+    "adders": 51,
+    "fft_snr_w16": 66.444,
+    "fft_snr_w24": 68.298
+   },
+   {
+    "ni": 16,
+    "max_error": 0.000280327,
+    "k": 9952,
+    "adders": 54,
+    "fft_snr_w16": 66.453,
+    "fft_snr_w24": 68.301
+   }
+  ],
+  "mult_sweep": [
+   {
+    "cb": 2,
+    "max_error": 0.139848141,
+    "fft_snr_w16": 18.299,
+    "fft_snr_w24": 18.267
+   },
+   {
+    "cb": 3,
+    "max_error": 0.070589981,
+    "fft_snr_w16": 24.694,
+    "fft_snr_w24": 24.834
+   },
+   {
+    "cb": 4,
+    "max_error": 0.029520285,
+    "fft_snr_w16": 32.18,
+    "fft_snr_w24": 32.236
+   },
+   {
+    "cb": 5,
+    "max_error": 0.016465998,
+    "fft_snr_w16": 35.588,
+    "fft_snr_w24": 35.673
+   },
+   {
+    "cb": 6,
+    "max_error": 0.009663292,
+    "fft_snr_w16": 41.762,
+    "fft_snr_w24": 41.758
+   },
+   {
+    "cb": 7,
+    "max_error": 0.005417454,
+    "fft_snr_w16": 48.027,
+    "fft_snr_w24": 48.116
+   },
+   {
+    "cb": 8,
+    "max_error": 0.001906092,
+    "fft_snr_w16": 56.634,
+    "fft_snr_w24": 56.823
+   },
+   {
+    "cb": 9,
+    "max_error": 0.001129335,
+    "fft_snr_w16": 63.731,
+    "fft_snr_w24": 64.557
+   },
+   {
+    "cb": 10,
+    "max_error": 0.000566574,
+    "fft_snr_w16": 67.61,
+    "fft_snr_w24": 70.322
+   },
+   {
+    "cb": 11,
+    "max_error": 0.000280823,
+    "fft_snr_w16": 69.672,
+    "fft_snr_w24": 75.376
+   },
+   {
+    "cb": 12,
+    "max_error": 0.000134878,
+    "fft_snr_w16": 70.309,
+    "fft_snr_w24": 77.769
+   },
+   {
+    "cb": 13,
+    "max_error": 6.5816e-05,
+    "fft_snr_w16": 70.905,
+    "fft_snr_w24": 84.663
+   },
+   {
+    "cb": 14,
+    "max_error": 3.2925e-05,
+    "fft_snr_w16": 71.116,
+    "fft_snr_w24": 92.974
+   }
+  ],
+  "ccssi_points": {
+   "paper": {
+    "max_error": 0.076472428,
+    "fft_snr_w16": 31.369,
+    "fft_snr_w24": 31.417
+   },
+   "fine": {
+    "max_error": 0.002255089,
+    "fft_snr_w16": 55.664,
+    "fft_snr_w24": 55.782
+   }
+  },
+  "window": "hann",
+  "k": 8,
+  "mult_cb": 14,
+  "chunks": 129,
+  "fft_chunks": 400
+ },
+ "lanes": {
+  "lanes": [
+   {
+    "variant": "paper",
+    "w": 8,
+    "LUT": 1566,
+    "FF": 124,
+    "CARRY4": 144,
+    "MUXF7": 356,
+    "MUXF8": 82,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 19,
+    "seconds": 7.7
+   },
+   {
+    "variant": "fine",
+    "w": 8,
+    "LUT": 1880,
+    "FF": 129,
+    "CARRY4": 156,
+    "MUXF7": 446,
+    "MUXF8": 104,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 19,
+    "seconds": 12.0
+   },
+   {
+    "variant": "mult",
+    "w": 8,
+    "LUT": 136,
+    "FF": 57,
+    "CARRY4": 34,
+    "MUXF7": 0,
+    "MUXF8": 0,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 4,
+    "path_cells": 10,
+    "seconds": 5.1
+   },
+   {
+    "variant": "mult_lut",
+    "w": 8,
+    "LUT": 1534,
+    "FF": 165,
+    "CARRY4": 62,
+    "MUXF7": 291,
+    "MUXF8": 80,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 19,
+    "seconds": 11.9
+   },
+   {
+    "variant": "cordic",
+    "w": 8,
+    "LUT": 2198,
+    "FF": 116,
+    "CARRY4": 290,
+    "MUXF7": 447,
+    "MUXF8": 88,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 71,
+    "seconds": 10.0
+   },
+   {
+    "variant": "paper",
+    "w": 12,
+    "LUT": 1842,
+    "FF": 140,
+    "CARRY4": 168,
+    "MUXF7": 422,
+    "MUXF8": 84,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 20,
+    "seconds": 8.3
+   },
+   {
+    "variant": "fine",
+    "w": 12,
+    "LUT": 2236,
+    "FF": 145,
+    "CARRY4": 180,
+    "MUXF7": 550,
+    "MUXF8": 128,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 20,
+    "seconds": 8.7
+   },
+   {
+    "variant": "mult",
+    "w": 12,
+    "LUT": 156,
+    "FF": 65,
+    "CARRY4": 40,
+    "MUXF7": 0,
+    "MUXF8": 0,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 4,
+    "path_cells": 11,
+    "seconds": 4.3
+   },
+   {
+    "variant": "mult_lut",
+    "w": 12,
+    "LUT": 2138,
+    "FF": 189,
+    "CARRY4": 72,
+    "MUXF7": 316,
+    "MUXF8": 105,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 23,
+    "seconds": 11.2
+   },
+   {
+    "variant": "cordic",
+    "w": 12,
+    "LUT": 2618,
+    "FF": 132,
+    "CARRY4": 341,
+    "MUXF7": 575,
+    "MUXF8": 112,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 72,
+    "seconds": 8.1
+   },
+   {
+    "variant": "paper",
+    "w": 16,
+    "LUT": 2112,
+    "FF": 156,
+    "CARRY4": 192,
+    "MUXF7": 494,
+    "MUXF8": 92,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 21,
+    "seconds": 8.1
+   },
+   {
+    "variant": "fine",
+    "w": 16,
+    "LUT": 2594,
+    "FF": 161,
+    "CARRY4": 204,
+    "MUXF7": 646,
+    "MUXF8": 152,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 21,
+    "seconds": 7.1
+   },
+   {
+    "variant": "mult",
+    "w": 16,
+    "LUT": 176,
+    "FF": 73,
+    "CARRY4": 46,
+    "MUXF7": 0,
+    "MUXF8": 0,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 4,
+    "path_cells": 12,
+    "seconds": 3.6
+   },
+   {
+    "variant": "mult_lut",
+    "w": 16,
+    "LUT": 2742,
+    "FF": 213,
+    "CARRY4": 82,
+    "MUXF7": 399,
+    "MUXF8": 105,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 23,
+    "seconds": 11.6
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "LUT": 3014,
+    "FF": 148,
+    "CARRY4": 392,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 73,
+    "seconds": 9.4
+   },
+   {
+    "variant": "paper",
+    "w": 20,
+    "LUT": 2378,
+    "FF": 172,
+    "CARRY4": 216,
+    "MUXF7": 554,
+    "MUXF8": 100,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 22,
+    "seconds": 8.6
+   },
+   {
+    "variant": "fine",
+    "w": 20,
+    "LUT": 2944,
+    "FF": 177,
+    "CARRY4": 228,
+    "MUXF7": 738,
+    "MUXF8": 176,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 22,
+    "seconds": 8.5
+   },
+   {
+    "variant": "mult",
+    "w": 20,
+    "LUT": 196,
+    "FF": 81,
+    "CARRY4": 52,
+    "MUXF7": 0,
+    "MUXF8": 0,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 4,
+    "path_cells": 13,
+    "seconds": 3.7
+   },
+   {
+    "variant": "mult_lut",
+    "w": 20,
+    "LUT": 2953,
+    "FF": 237,
+    "CARRY4": 92,
+    "MUXF7": 171,
+    "MUXF8": 36,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 23,
+    "seconds": 12.7
+   },
+   {
+    "variant": "cordic",
+    "w": 20,
+    "LUT": 3434,
+    "FF": 164,
+    "CARRY4": 443,
+    "MUXF7": 831,
+    "MUXF8": 160,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 74,
+    "seconds": 9.3
+   },
+   {
+    "variant": "paper",
+    "w": 24,
+    "LUT": 2641,
+    "FF": 188,
+    "CARRY4": 240,
+    "MUXF7": 622,
+    "MUXF8": 108,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 23,
+    "seconds": 9.0
+   },
+   {
+    "variant": "fine",
+    "w": 24,
+    "LUT": 3296,
+    "FF": 193,
+    "CARRY4": 252,
+    "MUXF7": 834,
+    "MUXF8": 200,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 23,
+    "seconds": 9.3
+   },
+   {
+    "variant": "mult",
+    "w": 24,
+    "LUT": 216,
+    "FF": 157,
+    "CARRY4": 58,
+    "MUXF7": 0,
+    "MUXF8": 0,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 8,
+    "path_cells": 14,
+    "seconds": 4.4
+   },
+   {
+    "variant": "mult_lut",
+    "w": 24,
+    "LUT": 3827,
+    "FF": 261,
+    "CARRY4": 102,
+    "MUXF7": 598,
+    "MUXF8": 154,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 25,
+    "seconds": 16.9
+   },
+   {
+    "variant": "cordic",
+    "w": 24,
+    "LUT": 3842,
+    "FF": 180,
+    "CARRY4": 494,
+    "MUXF7": 959,
+    "MUXF8": 184,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 75,
+    "seconds": 10.1
+   }
+  ],
+  "top": [
+   {
+    "variant": "paper",
+    "w": 8,
+    "LUT": 3313,
+    "FF": 1153,
+    "CARRY4": 318,
+    "MUXF7": 601,
+    "MUXF8": 156,
+    "LUTRAM_cells": 48,
+    "LUTRAM": {
+     "RAM32M": 12,
+     "RAM64M": 36
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 1543,
+    "lane_FF": 124,
+    "seconds": 15.9
+   },
+   {
+    "variant": "fine",
+    "w": 8,
+    "LUT": 3637,
+    "FF": 1158,
+    "CARRY4": 330,
+    "MUXF7": 687,
+    "MUXF8": 174,
+    "LUTRAM_cells": 48,
+    "LUTRAM": {
+     "RAM32M": 12,
+     "RAM64M": 36
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 1866,
+    "lane_FF": 129,
+    "seconds": 15.3
+   },
+   {
+    "variant": "mult",
+    "w": 8,
+    "LUT": 1906,
+    "FF": 1086,
+    "CARRY4": 208,
+    "MUXF7": 250,
+    "MUXF8": 77,
+    "LUTRAM_cells": 48,
+    "LUTRAM": {
+     "RAM32M": 12,
+     "RAM64M": 36
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 4,
+    "lane_LUT": 136,
+    "lane_FF": 57,
+    "seconds": 11.8
+   },
+   {
+    "variant": "mult_lut",
+    "w": 8,
+    "LUT": 3369,
+    "FF": 1194,
+    "CARRY4": 236,
+    "MUXF7": 576,
+    "MUXF8": 189,
+    "LUTRAM_cells": 48,
+    "LUTRAM": {
+     "RAM32M": 12,
+     "RAM64M": 36
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 1600,
+    "lane_FF": 165,
+    "seconds": 16.4
+   },
+   {
+    "variant": "cordic",
+    "w": 8,
+    "LUT": 3985,
+    "FF": 1145,
+    "CARRY4": 464,
+    "MUXF7": 728,
+    "MUXF8": 194,
+    "LUTRAM_cells": 48,
+    "LUTRAM": {
+     "RAM32M": 12,
+     "RAM64M": 36
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 2198,
+    "lane_FF": 116,
+    "seconds": 14.2
+   },
+   {
+    "variant": "paper",
+    "w": 10,
+    "LUT": 3782,
+    "FF": 1337,
+    "CARRY4": 345,
+    "MUXF7": 740,
+    "MUXF8": 199,
+    "LUTRAM_cells": 58,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 42
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 1693,
+    "lane_FF": 132,
+    "seconds": 15.4
+   },
+   {
+    "variant": "fine",
+    "w": 10,
+    "LUT": 4066,
+    "FF": 1342,
+    "CARRY4": 345,
+    "MUXF7": 779,
+    "MUXF8": 201,
+    "LUTRAM_cells": 58,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 42
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 1974,
+    "lane_FF": 137,
+    "seconds": 16.0
+   },
+   {
+    "variant": "mult",
+    "w": 10,
+    "LUT": 2237,
+    "FF": 1266,
+    "CARRY4": 227,
+    "MUXF7": 313,
+    "MUXF8": 97,
+    "LUTRAM_cells": 58,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 42
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 4,
+    "lane_LUT": 146,
+    "lane_FF": 61,
+    "seconds": 12.7
+   },
+   {
+    "variant": "mult_lut",
+    "w": 10,
+    "LUT": 3996,
+    "FF": 1382,
+    "CARRY4": 259,
+    "MUXF7": 526,
+    "MUXF8": 153,
+    "LUTRAM_cells": 58,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 42
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 1903,
+    "lane_FF": 177,
+    "seconds": 17.3
+   },
+   {
+    "variant": "cordic",
+    "w": 10,
+    "LUT": 4508,
+    "FF": 1329,
+    "CARRY4": 518,
+    "MUXF7": 825,
+    "MUXF8": 197,
+    "LUTRAM_cells": 58,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 42
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 2420,
+    "lane_FF": 124,
+    "seconds": 17.7
+   },
+   {
+    "variant": "paper",
+    "w": 12,
+    "LUT": 4220,
+    "FF": 1473,
+    "CARRY4": 402,
+    "MUXF7": 803,
+    "MUXF8": 205,
+    "LUTRAM_cells": 32,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 16
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 1819,
+    "lane_FF": 140,
+    "seconds": 17.8
+   },
+   {
+    "variant": "fine",
+    "w": 12,
+    "LUT": 4539,
+    "FF": 1478,
+    "CARRY4": 414,
+    "MUXF7": 868,
+    "MUXF8": 217,
+    "LUTRAM_cells": 32,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 16
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 2140,
+    "lane_FF": 145,
+    "seconds": 19.4
+   },
+   {
+    "variant": "mult",
+    "w": 12,
+    "LUT": 2552,
+    "FF": 1398,
+    "CARRY4": 274,
+    "MUXF7": 383,
+    "MUXF8": 121,
+    "LUTRAM_cells": 32,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 16
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 4,
+    "lane_LUT": 156,
+    "lane_FF": 65,
+    "seconds": 15.8
+   },
+   {
+    "variant": "mult_lut",
+    "w": 12,
+    "LUT": 4627,
+    "FF": 1522,
+    "CARRY4": 306,
+    "MUXF7": 695,
+    "MUXF8": 217,
+    "LUTRAM_cells": 32,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 16
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 2232,
+    "lane_FF": 189,
+    "seconds": 22.3
+   },
+   {
+    "variant": "cordic",
+    "w": 12,
+    "LUT": 5010,
+    "FF": 1465,
+    "CARRY4": 575,
+    "MUXF7": 964,
+    "MUXF8": 237,
+    "LUTRAM_cells": 32,
+    "LUTRAM": {
+     "RAM32M": 16,
+     "RAM64M": 16
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 2618,
+    "lane_FF": 132,
+    "seconds": 21.8
+   },
+   {
+    "variant": "paper",
+    "w": 16,
+    "LUT": 4968,
+    "FF": 1825,
+    "CARRY4": 480,
+    "MUXF7": 764,
+    "MUXF8": 129,
+    "LUTRAM_cells": 46,
+    "LUTRAM": {
+     "RAM32M": 24,
+     "RAM64M": 22
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 2089,
+    "lane_FF": 156,
+    "seconds": 28.5
+   },
+   {
+    "variant": "fine",
+    "w": 16,
+    "LUT": 5365,
+    "FF": 1830,
+    "CARRY4": 492,
+    "MUXF7": 813,
+    "MUXF8": 151,
+    "LUTRAM_cells": 46,
+    "LUTRAM": {
+     "RAM32M": 24,
+     "RAM64M": 22
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 2450,
+    "lane_FF": 161,
+    "seconds": 24.6
+   },
+   {
+    "variant": "mult",
+    "w": 16,
+    "LUT": 3051,
+    "FF": 1742,
+    "CARRY4": 334,
+    "MUXF7": 268,
+    "MUXF8": 28,
+    "LUTRAM_cells": 46,
+    "LUTRAM": {
+     "RAM32M": 24,
+     "RAM64M": 22
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 4,
+    "lane_LUT": 176,
+    "lane_FF": 73,
+    "seconds": 17.0
+   },
+   {
+    "variant": "mult_lut",
+    "w": 16,
+    "LUT": 5928,
+    "FF": 1882,
+    "CARRY4": 370,
+    "MUXF7": 744,
+    "MUXF8": 167,
+    "LUTRAM_cells": 46,
+    "LUTRAM": {
+     "RAM32M": 24,
+     "RAM64M": 22
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 3047,
+    "lane_FF": 213,
+    "seconds": 27.1
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "LUT": 5901,
+    "FF": 1817,
+    "CARRY4": 680,
+    "MUXF7": 962,
+    "MUXF8": 155,
+    "LUTRAM_cells": 46,
+    "LUTRAM": {
+     "RAM32M": 24,
+     "RAM64M": 22
+    },
+    "RAMB18E1": 2,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "lane_LUT": 3014,
+    "lane_FF": 148,
+    "seconds": 23.2
+   },
+   {
+    "variant": "paper",
+    "w": 24,
+    "LUT": 6393,
+    "FF": 2529,
+    "CARRY4": 654,
+    "MUXF7": 748,
+    "MUXF8": 135,
+    "LUTRAM_cells": 64,
+    "LUTRAM": {
+     "RAM32M": 32,
+     "RAM64M": 32
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 2,
+    "DSP48E1": 0,
+    "lane_LUT": 2619,
+    "lane_FF": 188,
+    "seconds": 31.0
+   },
+   {
+    "variant": "fine",
+    "w": 24,
+    "LUT": 6844,
+    "FF": 2534,
+    "CARRY4": 666,
+    "MUXF7": 800,
+    "MUXF8": 147,
+    "LUTRAM_cells": 64,
+    "LUTRAM": {
+     "RAM32M": 32,
+     "RAM64M": 32
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 2,
+    "DSP48E1": 0,
+    "lane_LUT": 3072,
+    "lane_FF": 193,
+    "seconds": 31.2
+   },
+   {
+    "variant": "mult",
+    "w": 24,
+    "LUT": 3981,
+    "FF": 2498,
+    "CARRY4": 472,
+    "MUXF7": 126,
+    "MUXF8": 27,
+    "LUTRAM_cells": 64,
+    "LUTRAM": {
+     "RAM32M": 32,
+     "RAM64M": 32
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 2,
+    "DSP48E1": 8,
+    "lane_LUT": 216,
+    "lane_FF": 157,
+    "seconds": 27.2
+   },
+   {
+    "variant": "mult_lut",
+    "w": 24,
+    "LUT": 7733,
+    "FF": 2602,
+    "CARRY4": 516,
+    "MUXF7": 700,
+    "MUXF8": 180,
+    "LUTRAM_cells": 64,
+    "LUTRAM": {
+     "RAM32M": 32,
+     "RAM64M": 32
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 2,
+    "DSP48E1": 0,
+    "lane_LUT": 3961,
+    "lane_FF": 261,
+    "seconds": 35.9
+   },
+   {
+    "variant": "cordic",
+    "w": 24,
+    "LUT": 7617,
+    "FF": 2521,
+    "CARRY4": 908,
+    "MUXF7": 1085,
+    "MUXF8": 211,
+    "LUTRAM_cells": 64,
+    "LUTRAM": {
+     "RAM32M": 32,
+     "RAM64M": 32
+    },
+    "RAMB18E1": 0,
+    "RAMB36E1": 2,
+    "DSP48E1": 0,
+    "lane_LUT": 3842,
+    "lane_FF": 180,
+    "seconds": 31.8
+   }
+  ],
+  "cordic_sweep": [
+   {
+    "variant": "cordic",
+    "w": 16,
+    "NI": 4,
+    "LUT": 2514,
+    "FF": 148,
+    "CARRY4": 225,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 34,
+    "seconds": 10.2
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "NI": 5,
+    "LUT": 2601,
+    "FF": 148,
+    "CARRY4": 254,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 40,
+    "seconds": 7.7
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "NI": 6,
+    "LUT": 2689,
+    "FF": 148,
+    "CARRY4": 283,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 46,
+    "seconds": 9.4
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "NI": 8,
+    "LUT": 2855,
+    "FF": 148,
+    "CARRY4": 338,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 59,
+    "seconds": 7.6
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "NI": 10,
+    "LUT": 3014,
+    "FF": 148,
+    "CARRY4": 392,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 73,
+    "seconds": 8.1
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "NI": 12,
+    "LUT": 3177,
+    "FF": 148,
+    "CARRY4": 446,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 88,
+    "seconds": 8.4
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "NI": 14,
+    "LUT": 3344,
+    "FF": 148,
+    "CARRY4": 502,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 104,
+    "seconds": 9.5
+   },
+   {
+    "variant": "cordic",
+    "w": 16,
+    "NI": 16,
+    "LUT": 3515,
+    "FF": 148,
+    "CARRY4": 558,
+    "MUXF7": 703,
+    "MUXF8": 136,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 121,
+    "seconds": 9.6
+   }
+  ],
+  "mult_sweep": [
+   {
+    "variant": "mult_lut",
+    "w": 16,
+    "cb": 4,
+    "LUT": 1583,
+    "FF": 213,
+    "CARRY4": 82,
+    "MUXF7": 311,
+    "MUXF8": 64,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 22,
+    "seconds": 9.2
+   },
+   {
+    "variant": "mult_lut",
+    "w": 16,
+    "cb": 6,
+    "LUT": 1833,
+    "FF": 213,
+    "CARRY4": 82,
+    "MUXF7": 356,
+    "MUXF8": 70,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 22,
+    "seconds": 9.4
+   },
+   {
+    "variant": "mult_lut",
+    "w": 16,
+    "cb": 8,
+    "LUT": 1946,
+    "FF": 213,
+    "CARRY4": 82,
+    "MUXF7": 433,
+    "MUXF8": 64,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 22,
+    "seconds": 10.7
+   },
+   {
+    "variant": "mult_lut",
+    "w": 16,
+    "cb": 10,
+    "LUT": 2406,
+    "FF": 213,
+    "CARRY4": 82,
+    "MUXF7": 324,
+    "MUXF8": 86,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 21,
+    "seconds": 10.2
+   },
+   {
+    "variant": "mult_lut",
+    "w": 16,
+    "cb": 12,
+    "LUT": 2517,
+    "FF": 213,
+    "CARRY4": 82,
+    "MUXF7": 364,
+    "MUXF8": 112,
+    "LUTRAM_cells": 0,
+    "LUTRAM": {},
+    "RAMB18E1": 0,
+    "RAMB36E1": 0,
+    "DSP48E1": 0,
+    "path_cells": 24,
+    "seconds": 10.1
+   }
+  ],
+  "activity": {
+   "ops": 1312,
+   "rows": [
+    {
+     "variant": "paper",
+     "w": 16,
+     "ops": 1312,
+     "toggles": 2625262,
+     "nets": 1578,
+     "net_bits": 7505,
+     "toggles_per_op": 2001.0
+    },
+    {
+     "variant": "fine",
+     "w": 16,
+     "ops": 1312,
+     "toggles": 3223067,
+     "nets": 2127,
+     "net_bits": 9399,
+     "toggles_per_op": 2456.6
+    },
+    {
+     "variant": "mult",
+     "w": 16,
+     "ops": 1312,
+     "toggles": 465304,
+     "nets": 61,
+     "net_bits": 1235,
+     "toggles_per_op": 354.7
+    },
+    {
+     "variant": "mult_lut",
+     "w": 16,
+     "ops": 1312,
+     "toggles": 1548706,
+     "nets": 1701,
+     "net_bits": 6641,
+     "toggles_per_op": 1180.4
+    },
+    {
+     "variant": "cordic",
+     "w": 16,
+     "ops": 1312,
+     "toggles": 4399246,
+     "nets": 2365,
+     "net_bits": 12642,
+     "toggles_per_op": 3353.1
+    }
+   ],
+   "note": "zero-delay simulation of the Yosys-mapped netlist with Yosys's Xilinx cell models; bit changes of every net of the lane (outputs of LUT, CARRY4, MUXF, FF and DSP cells); no glitches; switching inside DSP slices is not counted"
+  },
+  "lane_files": {
+   "lines": 704,
+   "same_inputs": true,
+   "twiddle_lines": 512,
+   "tap_lines": 128,
+   "methods": {
+    "paper": {
+     "rel_max": 0.07647245025292115,
+     "rel_rms": 0.033542932011690355
+    },
+    "fine": {
+     "rel_max": 0.0022551517832000672,
+     "rel_rms": 0.0013235138963847198
+    },
+    "mult": {
+     "rel_max": 3.298276381576445e-05,
+     "rel_rms": 2.293942516040255e-05
+    },
+    "cordic": {
+     "rel_max": 0.001949187617224019,
+     "rel_rms": 0.001273001307663121
+    }
+   },
+   "taps_identical": true
+  },
+  "stream_errors": {
+   "twiddles": 228,
+   "paper": {
+    "max_lsb": 644.663,
+    "rms_lsb": 155.617
+   },
+   "fine": {
+    "max_lsb": 20.352,
+    "rms_lsb": 7.027
+   },
+   "mult": {
+    "max_lsb": 0.732,
+    "rms_lsb": 0.416
+   },
+   "cordic": {
+    "max_lsb": 16.593,
+    "rms_lsb": 6.186
+   }
+  },
+  "tools": {
+   "yosys": "Yosys 0.33 (git sha1 2584903a060)",
+   "iverilog": "Icarus Verilog version 12.0 (stable) ()"
+  }
+ },
  "verification": {
   "manifest": {
    "w16_paper_hann_k4": {
@@ -5401,6 +7941,50 @@
     "records": 2,
     "first_out_clock": 1701,
     "last_out_clock": 7980
+   },
+   "w16_mult_hann_k4": {
+    "w": 16,
+    "mode": "mult",
+    "window": "hann",
+    "log2k": 2,
+    "n_in": 896,
+    "n_out": 384,
+    "records": 2,
+    "first_out_clock": 3178,
+    "last_out_clock": 10041
+   },
+   "w16_cordic_hann_k4": {
+    "w": 16,
+    "mode": "cordic",
+    "window": "hann",
+    "log2k": 2,
+    "n_in": 896,
+    "n_out": 384,
+    "records": 2,
+    "first_out_clock": 3178,
+    "last_out_clock": 10041
+   },
+   "w24_mult_blackman_k2": {
+    "w": 24,
+    "mode": "mult",
+    "window": "blackman",
+    "log2k": 1,
+    "n_in": 320,
+    "n_out": 256,
+    "records": 1,
+    "first_out_clock": 1719,
+    "last_out_clock": 3944
+   },
+   "w8_cordic_hann_k1": {
+    "w": 8,
+    "mode": "cordic",
+    "window": "hann",
+    "log2k": 0,
+    "n_in": 256,
+    "n_out": 384,
+    "records": 1,
+    "first_out_clock": 796,
+    "last_out_clock": 2638
    }
   },
   "flows": {
@@ -5411,17 +7995,19 @@
     "note": null,
     "sets": {
      "generated sources and vectors": "up to date",
-     "unit tests": "53 passed in 3.57s"
+     "unit tests": "67 passed in 5.28s"
     }
    },
    "rtl": {
     "ok": true,
-    "checks": 13,
-    "passed": 13,
+    "checks": 19,
+    "passed": 19,
     "note": null,
     "sets": {
-     "lane_paper": "PASS vectors/lane_paper.txt: 704 lane products exact",
-     "lane_fine": "PASS vectors/lane_fine.txt: 704 lane products exact",
+     "lane_paper": "PASS vectors/lane_paper.txt: 704 lane outputs exact",
+     "lane_fine": "PASS vectors/lane_fine.txt: 704 lane outputs exact",
+     "lane_mult": "PASS vectors/lane_mult.txt: 704 lane outputs exact",
+     "lane_cordic": "PASS vectors/lane_cordic.txt: 704 lane outputs exact",
      "w16_paper_hann_k4": "PASS vectors/w16_paper_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
      "w16_fine_hann_k4": "PASS vectors/w16_fine_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
      "w10_paper_hamming_k2": "PASS vectors/w10_paper_hamming_k2: 448 samples, 384 PSD words bit-exact, every word at its clock (last at 5020)",
@@ -5432,17 +8018,23 @@
      "w8_paper_hann_k1": "PASS vectors/w8_paper_hann_k1: 256 samples, 384 PSD words bit-exact, every word at its clock (last at 2638)",
      "w16_paper_blackman_k4_iq": "PASS vectors/w16_paper_blackman_k4_iq: 576 samples, 256 PSD words bit-exact, every word at its clock (last at 7632)",
      "w16_fine_rect_k2_stress": "PASS vectors/w16_fine_rect_k2_stress: 320 samples, 256 PSD words bit-exact, every word at its clock (last at 3432)",
-     "w14_paper_hann_k2_gaps": "PASS vectors/w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact, every word at its clock (last at 7980)"
+     "w14_paper_hann_k2_gaps": "PASS vectors/w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact, every word at its clock (last at 7980)",
+     "w16_mult_hann_k4": "PASS vectors/w16_mult_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+     "w16_cordic_hann_k4": "PASS vectors/w16_cordic_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+     "w24_mult_blackman_k2": "PASS vectors/w24_mult_blackman_k2: 320 samples, 256 PSD words bit-exact, every word at its clock (last at 3944)",
+     "w8_cordic_hann_k1": "PASS vectors/w8_cordic_hann_k1: 256 samples, 384 PSD words bit-exact, every word at its clock (last at 2638)"
     }
    },
    "lp0": {
     "ok": true,
-    "checks": 13,
-    "passed": 13,
+    "checks": 19,
+    "passed": 19,
     "note": null,
     "sets": {
-     "lane_paper": "PASS vectors/lane_paper.txt: 704 lane products exact",
-     "lane_fine": "PASS vectors/lane_fine.txt: 704 lane products exact",
+     "lane_paper": "PASS vectors/lane_paper.txt: 704 lane outputs exact",
+     "lane_fine": "PASS vectors/lane_fine.txt: 704 lane outputs exact",
+     "lane_mult": "PASS vectors/lane_mult.txt: 704 lane outputs exact",
+     "lane_cordic": "PASS vectors/lane_cordic.txt: 704 lane outputs exact",
      "w16_paper_hann_k4": "PASS vectors/w16_paper_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
      "w16_fine_hann_k4": "PASS vectors/w16_fine_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
      "w10_paper_hamming_k2": "PASS vectors/w10_paper_hamming_k2: 448 samples, 384 PSD words bit-exact, every word at its clock (last at 5020)",
@@ -5453,27 +8045,37 @@
      "w8_paper_hann_k1": "PASS vectors/w8_paper_hann_k1: 256 samples, 384 PSD words bit-exact, every word at its clock (last at 2638)",
      "w16_paper_blackman_k4_iq": "PASS vectors/w16_paper_blackman_k4_iq: 576 samples, 256 PSD words bit-exact, every word at its clock (last at 7632)",
      "w16_fine_rect_k2_stress": "PASS vectors/w16_fine_rect_k2_stress: 320 samples, 256 PSD words bit-exact, every word at its clock (last at 3432)",
-     "w14_paper_hann_k2_gaps": "PASS vectors/w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact, every word at its clock (last at 7980)"
+     "w14_paper_hann_k2_gaps": "PASS vectors/w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact, every word at its clock (last at 7980)",
+     "w16_mult_hann_k4": "PASS vectors/w16_mult_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+     "w16_cordic_hann_k4": "PASS vectors/w16_cordic_hann_k4: 896 samples, 384 PSD words bit-exact, every word at its clock (last at 10041)",
+     "w24_mult_blackman_k2": "PASS vectors/w24_mult_blackman_k2: 320 samples, 256 PSD words bit-exact, every word at its clock (last at 3944)",
+     "w8_cordic_hann_k1": "PASS vectors/w8_cordic_hann_k1: 256 samples, 384 PSD words bit-exact, every word at its clock (last at 2638)"
     }
    },
    "lint": {
     "ok": true,
-    "checks": 6,
-    "passed": 6,
+    "checks": 12,
+    "passed": 12,
     "note": null,
     "sets": {
      "W=8 paper": "PASS no warnings",
      "W=8 fine": "PASS no warnings",
+     "W=8 mult": "PASS no warnings",
+     "W=8 cordic": "PASS no warnings",
      "W=16 paper": "PASS no warnings",
      "W=16 fine": "PASS no warnings",
+     "W=16 mult": "PASS no warnings",
+     "W=16 cordic": "PASS no warnings",
      "W=24 paper": "PASS no warnings",
-     "W=24 fine": "PASS no warnings"
+     "W=24 fine": "PASS no warnings",
+     "W=24 mult": "PASS no warnings",
+     "W=24 cordic": "PASS no warnings"
     }
    },
    "hls": {
     "ok": true,
-    "checks": 11,
-    "passed": 11,
+    "checks": 15,
+    "passed": 15,
     "note": null,
     "sets": {
      "w16_paper_hann_k4": "PASS w16_paper_hann_k4: 896 samples, 384 PSD words bit-exact",
@@ -5486,17 +8088,23 @@
      "w8_paper_hann_k1": "PASS w8_paper_hann_k1: 256 samples, 384 PSD words bit-exact",
      "w16_paper_blackman_k4_iq": "PASS w16_paper_blackman_k4_iq: 576 samples, 256 PSD words bit-exact",
      "w16_fine_rect_k2_stress": "PASS w16_fine_rect_k2_stress: 320 samples, 256 PSD words bit-exact",
-     "w14_paper_hann_k2_gaps": "PASS w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact"
+     "w14_paper_hann_k2_gaps": "PASS w14_paper_hann_k2_gaps: 704 samples, 512 PSD words bit-exact",
+     "w16_mult_hann_k4": "PASS w16_mult_hann_k4: 896 samples, 384 PSD words bit-exact",
+     "w16_cordic_hann_k4": "PASS w16_cordic_hann_k4: 896 samples, 384 PSD words bit-exact",
+     "w24_mult_blackman_k2": "PASS w24_mult_blackman_k2: 320 samples, 256 PSD words bit-exact",
+     "w8_cordic_hann_k1": "PASS w8_cordic_hann_k1: 256 samples, 384 PSD words bit-exact"
     }
    },
    "octave": {
     "ok": true,
-    "checks": 13,
-    "passed": 13,
+    "checks": 19,
+    "passed": 19,
     "note": null,
     "sets": {
-     "lane_paper": "PASS 704 lane products exact",
-     "lane_fine": "PASS 704 lane products exact",
+     "lane_paper": "PASS 704 lane outputs exact",
+     "lane_fine": "PASS 704 lane outputs exact",
+     "lane_mult": "PASS 704 lane outputs exact",
+     "lane_cordic": "PASS 704 lane outputs exact",
      "w16_paper_hann_k4": "PASS 896 samples, 384 PSD words bit-exact",
      "w16_fine_hann_k4": "PASS 896 samples, 384 PSD words bit-exact",
      "w10_paper_hamming_k2": "PASS 448 samples, 384 PSD words bit-exact",
@@ -5507,20 +8115,26 @@
      "w8_paper_hann_k1": "PASS 256 samples, 384 PSD words bit-exact",
      "w16_paper_blackman_k4_iq": "PASS 576 samples, 256 PSD words bit-exact",
      "w16_fine_rect_k2_stress": "PASS 320 samples, 256 PSD words bit-exact",
-     "w14_paper_hann_k2_gaps": "PASS 704 samples, 512 PSD words bit-exact"
+     "w14_paper_hann_k2_gaps": "PASS 704 samples, 512 PSD words bit-exact",
+     "w16_mult_hann_k4": "PASS 896 samples, 384 PSD words bit-exact",
+     "w16_cordic_hann_k4": "PASS 896 samples, 384 PSD words bit-exact",
+     "w24_mult_blackman_k2": "PASS 320 samples, 256 PSD words bit-exact",
+     "w8_cordic_hann_k1": "PASS 256 samples, 384 PSD words bit-exact"
     }
    },
    "js": {
     "ok": true,
-    "checks": 29,
-    "passed": 29,
+    "checks": 35,
+    "passed": 35,
     "note": null,
     "sets": {
-     "sha256": "PASS 24 files and 3 probes agree with Node crypto",
+     "sha256": "PASS 34 files and 3 probes agree with Node crypto",
      "vector_digests": "PASS every file matches vectors/manifest.json",
-     "constants": "PASS normalisers, Gaussian integers, FD and window taps equal the build record",
+     "constants": "PASS normalisers, Gaussian integers, FD and window taps, multiplier coefficients and CORDIC tables equal the build record",
      "lane_paper": "PASS 704 lane products, 0 wrong",
      "lane_fine": "PASS 704 lane products, 0 wrong",
+     "lane_mult": "PASS 704 lane products, 0 wrong",
+     "lane_cordic": "PASS 704 lane products, 0 wrong",
      "w16_paper_hann_k4": "PASS 896 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
      "w16_fine_hann_k4": "PASS 896 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
      "w10_paper_hamming_k2": "PASS 448 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
@@ -5532,19 +8146,23 @@
      "w16_paper_blackman_k4_iq": "PASS 576 samples, 256/256 PSD words, 0 value / 0 clock / 0 bin errors",
      "w16_fine_rect_k2_stress": "PASS 320 samples, 256/256 PSD words, 0 value / 0 clock / 0 bin errors",
      "w14_paper_hann_k2_gaps": "PASS 704 samples, 512/512 PSD words, 0 value / 0 clock / 0 bin errors",
-     "fault_trunc": "PASS safe scaling truncates instead of von Neumann rounding: caught by 11 of 11 sets",
-     "fault_bfsign": "PASS BF2-2 multiplies by +j instead of -j: caught by 11 of 11 sets",
-     "fault_twsign": "PASS twiddles rotate the wrong way: caught by 11 of 11 sets",
-     "fault_n7": "PASS Table 1 normaliser N7 = 1346 instead of the best four-digit value: caught by 9 of 11 sets",
-     "fault_fd6": "PASS FD filter with six taps instead of eight: caught by 11 of 11 sets",
-     "fault_fdj": "PASS FD filter multiplies by +j instead of -j: caught by 9 of 11 sets",
-     "fault_winlate": "PASS window register one bin late: caught by 11 of 11 sets",
-     "fault_noround": "PASS Save/Add truncates instead of rounding: caught by 9 of 11 sets",
-     "fault_noclear": "PASS Save/Add never clears between groups: caught by 10 of 11 sets",
-     "fault_nom5": "PASS M5 never holds the previous chunk: caught by 11 of 11 sets",
-     "fault_fdlate": "PASS FD phase one clock longer: caught by 11 of 11 sets",
-     "evidence_fresh": "PASS source digest 4e385aaf4fd5 (42 files) and the vectors manifest match",
-     "page": "PASS 368 kB; embeds this evidence and these vectors; loads nothing from the network"
+     "w16_mult_hann_k4": "PASS 896 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
+     "w16_cordic_hann_k4": "PASS 896 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
+     "w24_mult_blackman_k2": "PASS 320 samples, 256/256 PSD words, 0 value / 0 clock / 0 bin errors",
+     "w8_cordic_hann_k1": "PASS 256 samples, 384/384 PSD words, 0 value / 0 clock / 0 bin errors",
+     "fault_trunc": "PASS safe scaling truncates instead of von Neumann rounding: caught by 15 of 15 sets",
+     "fault_bfsign": "PASS BF2-2 multiplies by +j instead of -j: caught by 15 of 15 sets",
+     "fault_twsign": "PASS twiddles rotate the wrong way: caught by 15 of 15 sets",
+     "fault_n7": "PASS Table 1 normaliser N7 = 1346 instead of the best four-digit value: caught by 9 of 15 sets",
+     "fault_fd6": "PASS FD filter with six taps instead of eight: caught by 15 of 15 sets",
+     "fault_fdj": "PASS FD filter multiplies by +j instead of -j: caught by 13 of 15 sets",
+     "fault_winlate": "PASS window register one bin late: caught by 15 of 15 sets",
+     "fault_noround": "PASS Save/Add truncates instead of rounding: caught by 12 of 15 sets",
+     "fault_noclear": "PASS Save/Add never clears between groups: caught by 14 of 15 sets",
+     "fault_nom5": "PASS M5 never holds the previous chunk: caught by 15 of 15 sets",
+     "fault_fdlate": "PASS FD phase one clock longer: caught by 15 of 15 sets",
+     "evidence_fresh": "PASS source digest 59e80e2824ac (45 files) and the vectors manifest match",
+     "page": "PASS 544 kB; embeds this evidence and these vectors; loads nothing from the network"
     }
    }
   },
@@ -5894,31 +8512,31 @@
   {
    "id": "C1",
    "basis": "built",
-   "claim": "11 golden vector sets (3840 PSD words, word lengths 8 to 24, both constant sets, all four windows, K = 1 to 8, complex input, input pauses, two records) and 1408 lane products come from the bit-accurate Python model; this page replays them with its own model.",
+   "claim": "15 golden vector sets (5248 PSD words, word lengths 8 to 24, every lane: CCSSI with both constant sets, ordinary multiplication and CORDIC; all four windows, K = 1 to 8, complex input, input pauses, two records) and 2816 lane outputs come from the bit-accurate Python model; this page replays them with its own model.",
    "evidence": "python -m mbwelch vectors; vectors/manifest.json"
   },
   {
    "id": "C2",
    "basis": "ci",
-   "claim": "The Verilog RTL reproduces every PSD word, its bin and the clock at which it appears (Icarus Verilog), and every lane product. 13 of 13 test benches pass.",
+   "claim": "The Verilog RTL reproduces every PSD word, its bin and the clock at which it appears (Icarus Verilog), and every lane product. 19 of 19 test benches pass.",
    "evidence": "scripts/run_rtl.py; results/verification.json"
   },
   {
    "id": "C3",
    "basis": "ci",
-   "claim": "The RTL with its low-power measures switched off (LP = 0) gives the same words at the same clocks. 13 of 13 test benches pass.",
+   "claim": "The RTL with its low-power measures switched off (LP = 0) gives the same words at the same clocks. 19 of 19 test benches pass.",
    "evidence": "scripts/run_rtl.py --lp 0; results/verification.json"
   },
   {
    "id": "C4",
    "basis": "ci",
-   "claim": "The Vitis HLS C++ kernel reproduces every PSD word in a g++ C simulation. 11 of 11 test benches pass.",
+   "claim": "The Vitis HLS C++ kernel reproduces every PSD word in a g++ C simulation. 15 of 15 test benches pass.",
    "evidence": "scripts/run_hls_csim.py; results/verification.json"
   },
   {
    "id": "C5",
    "basis": "ci",
-   "claim": "The MATLAB model reproduces every PSD word and lane product in GNU Octave. 13 of 13 test benches pass.",
+   "claim": "The MATLAB model reproduces every PSD word and lane product in GNU Octave. 19 of 19 test benches pass.",
    "evidence": "matlab/run_tests.m; results/verification.json"
   },
   {
@@ -5930,7 +8548,7 @@
   {
    "id": "C7",
    "basis": "ci",
-   "claim": "Yosys (synth_xilinx, 7-series) maps the RTL with 0 DSP48E1 at every word length; W = 16 with the paper's constants: 4948 LUT, 1825 FF, 2 RAMB18 (Yosys counts, not Vivado).",
+   "claim": "Yosys (synth_xilinx, 7-series) maps the RTL with 0 DSP48E1 at every word length; W = 16 with the paper's constants: 4968 LUT, 1825 FF, 2 RAMB18 (Yosys counts, not Vivado).",
    "evidence": "scripts/yosys_synth.py; results/yosys_xc7.json"
   },
   {
@@ -5995,12 +8613,36 @@
   },
   {
    "id": "C18",
+   "basis": "built",
+   "claim": "The lane is also built with ordinary multiplication (four multipliers, 16-bit coefficients) and with a CORDIC (10 micro-rotations, 4 guard bits), with the same ports and latency: the worst twiddle error is 7.6e-02 (CCSSI, Table 1), 2.3e-03 (CCSSI, fine), 1.9e-03 (CORDIC) and 3.3e-05 (multiplier); the FFT SNR at W = 16 is 31.3, 55.6, 57.3 and 71.0 dB.",
+   "evidence": "python/mbwelch/rotators.py; results/methods.json"
+  },
+  {
+   "id": "C19",
+   "basis": "built",
+   "claim": "A CORDIC needs 5 micro-rotations to match the twiddle accuracy of Table 1 and 10 to match the fine constants; against exact Welch every lane gives the same PSD SQNR (ECoG-like, W = 16: 34.7 to 34.8 dB), set by the merge.",
+   "evidence": "python/mbwelch/rotators.py (equal_accuracy_iterations); results/methods.json"
+  },
+  {
+   "id": "C20",
+   "basis": "ci",
+   "claim": "Yosys, the lane alone at W = 16: CCSSI 2112 LUT (Table 1) / 2594 (fine), CORDIC 3014, LUT multipliers 2742, DSP multipliers 176 LUT + 4 DSP48E1; longest register-to-register path 21 cells (CCSSI), 73 (CORDIC), 23 (LUT multipliers).",
+   "evidence": "scripts/compare_lanes.py; results/lanes.json"
+  },
+  {
+   "id": "C21",
+   "basis": "ci",
+   "claim": "Net toggles per lane operation of an estimator run (mapped netlists, zero delay): CCSSI 2001 / 2457, CORDIC 3353, LUT multipliers 1180, DSP multipliers 355 (outside the DSP slices).",
+   "evidence": "scripts/compare_lanes.py --activity; results/lanes.json"
+  },
+  {
+   "id": "C22",
    "basis": "paper",
    "claim": "Table 5 of the paper (Artix-7, Vivado): 0 DSP, 2448 LUT, 2474 FF, 120 Msps, 96 mW.",
    "evidence": "the paper, Table 5"
   },
   {
-   "id": "C19",
+   "id": "C23",
    "basis": "pending",
    "claim": "Vivado figures of this repository's RTL (LUT, FF, BRAM, maximum clock, power) on Artix-7: not measured yet.",
    "evidence": "scripts/vivado_synth.tcl; artifact/data/fpga_measured.json"

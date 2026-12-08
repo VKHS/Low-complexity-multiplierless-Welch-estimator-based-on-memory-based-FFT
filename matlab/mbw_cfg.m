@@ -2,7 +2,8 @@ function cfg = mbw_cfg(w, mode, window, log2k)
 % MBW_CFG  Configuration of the estimator.
 %   cfg = mbw_cfg(w, mode, window, log2k)
 %   w      word length of the data path, 8..24 (inputs, banks, butterfly, filters)
-%   mode   'paper' (Gaussian integers of Table 1 / Fig. 4) or 'fine' (repository set)
+%   mode   the lane: 'paper' (CCSSI, Gaussian integers of Table 1 / Fig. 4), 'fine' (CCSSI,
+%          repository set), 'mult' (ordinary multiplication) or 'cordic' (CORDIC)
 %   window 'rect' | 'hann' | 'hamming' | 'blackman' (applied in the frequency domain)
 %   log2k  the PSD averages K = 2^log2k segments (Save/Add unit)
 if nargin < 1, w = 16; end

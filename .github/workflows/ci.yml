@@ -28,12 +28,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog and Verilator
         run: sudo apt-get update && sudo apt-get install -y iverilog verilator
-      - name: Lint (Verilator -Wall, W = 8, 16, 24, both constant sets)
+      - name: Lint (Verilator -Wall, W = 8, 16, 24, every lane)
         run: |
-          for w in 8 16 24; do for m in 0 1; do
-            verilator --lint-only -Wall -Irtl -GW=$w -GMODE=$m --top-module mbw_top rtl/mbw_top.v rtl/mbw_lane.v rtl/mbw_ram.v
+          for w in 8 16 24; do for m in 0 1 2 3; do
+            verilator --lint-only -Wall -Irtl -GW=$w -GMODE=$m --top-module mbw_top rtl/mbw_top.v rtl/mbw_lane.v rtl/mbw_lane_mult.v rtl/mbw_lane_cordic.v rtl/mbw_ram.v
           done; done
-      - name: Every vector set and both lane files, every word at its clock (LP = 1)
+      - name: Every vector set and every lane file, every word at its clock (LP = 1)
         run: python3 scripts/run_rtl.py
       - name: The same with the low-power measures off (LP = 0)
         run: python3 scripts/run_rtl.py --lp 0 --build build/rtl_lp0
@@ -48,6 +48,20 @@ jobs:
         run: |
           python3 scripts/yosys_synth.py --w 16 --json /tmp/yosys.json
           python3 -c "import json, sys; r = json.load(open('/tmp/yosys.json')); sys.exit(any(x['total']['DSP48E1'] for x in r))"
+
+  lanes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y iverilog yosys
+          pip install -e python
+      - name: Ordinary multiplication, CORDIC and CCSSI - models, the four lanes in Icarus Verilog, Yosys at W = 16
+        run: python scripts/compare_lanes.py --synth --quick
 
   hls-csim:
     runs-on: ubuntu-24.04

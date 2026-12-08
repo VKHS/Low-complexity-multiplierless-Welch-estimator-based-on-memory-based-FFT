@@ -4,8 +4,10 @@
 #   vitis_hls -f hls/run_hls.tcl                         # W = 16, paper's constants (MODE 0)
 #   vitis_hls -f hls/run_hls.tcl -tclargs 12 1           # W = 12, fine constants
 #   vitis_hls -f hls/run_hls.tcl -tclargs 16 0 xc7a35tcpg236-1 10
+#   vitis_hls -f hls/run_hls.tcl -tclargs 16 2           # W = 16, ordinary multiplication (3: CORDIC)
 #
-# Arguments: word length W, constant set (0 paper, 1 fine), part, clock period in ns.
+# Arguments: word length W, lane (0 CCSSI paper, 1 CCSSI fine, 2 ordinary multiplication,
+# 3 CORDIC), part, clock period in ns.
 # The C simulation runs the vector set w16_paper_hann_k4 when W = 16 and MODE = 0, and
 # otherwise the first set of vectors/manifest.json with the same W and MODE (if there is one);
 # scripts/run_hls_csim.py runs every set with g++ and needs no HLS installation.
@@ -17,7 +19,7 @@ set PERIOD [expr {[llength $argv] > 3 ? [lindex $argv 3] : 10}]
 
 set here [file dirname [file normalize [info script]]]
 set root [file dirname $here]
-set mode_name [expr {$MODE == 0 ? "paper" : "fine"}]
+set mode_name [lindex {paper fine mult cordic} $MODE]
 
 # vector set for the C simulation: name, window id, log2k from the manifest
 set set_name ""

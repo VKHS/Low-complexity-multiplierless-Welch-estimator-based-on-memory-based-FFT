@@ -3,7 +3,7 @@ PY ?= python3
 export PYTHONPATH := $(CURDIR)/python
 
 .PHONY: all test smoke emit vectors experiments rtl rtl-lp0 lint hls matlab verify synth activity mutants \
-        figures report artifact check selfcheck clean
+        compare compare-full figures report artifact check selfcheck clean
 
 all: test
 
@@ -23,15 +23,15 @@ vectors:                  ## regenerate the golden vectors
 experiments:              ## results/*.json of the Python experiments (about two minutes)
 	cd python && $(PY) -m mbwelch experiments
 
-rtl:                      ## Icarus Verilog against every vector set and both lane files
+rtl:                      ## Icarus Verilog against every vector set and every lane file
 	$(PY) scripts/run_rtl.py
 
 rtl-lp0:                  ## the same with the low-power measures off
 	$(PY) scripts/run_rtl.py --lp 0 --build build/rtl_lp0
 
-lint:                     ## Verilator lint -Wall
-	for w in 8 16 24; do for m in 0 1; do \
-	  verilator --lint-only -Wall -Irtl -GW=$$w -GMODE=$$m --top-module mbw_top rtl/mbw_top.v rtl/mbw_lane.v rtl/mbw_ram.v || exit 1; \
+lint:                     ## Verilator lint -Wall (W = 8, 16, 24; every lane)
+	for w in 8 16 24; do for m in 0 1 2 3; do \
+	  verilator --lint-only -Wall -Irtl -GW=$$w -GMODE=$$m --top-module mbw_top rtl/mbw_top.v rtl/mbw_lane.v rtl/mbw_lane_mult.v rtl/mbw_lane_cordic.v rtl/mbw_ram.v || exit 1; \
 	done; done
 
 hls:                      ## HLS C simulation of every vector set (g++, stand-in ap_int.h)
@@ -51,6 +51,12 @@ activity:                 ## switching activity with LP = 1 and LP = 0 -> result
 
 mutants:                  ## fault injection into the RTL -> results/mutations.json
 	$(PY) scripts/mutation_test.py
+
+compare:                  ## ordinary multiplication, CORDIC and CCSSI: models, lane RTL, Yosys at W = 16
+	$(PY) scripts/compare_lanes.py --synth --quick
+
+compare-full:             ## the same at W = 8..24, design spaces, whole estimator, net toggles -> results/lanes.json
+	$(PY) scripts/compare_lanes.py --synth --activity --full
 
 figures:                  ## figures/*.png
 	$(PY) scripts/make_figures.py

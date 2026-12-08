@@ -20,7 +20,9 @@ is a shift-and-add in **one lane of the combined coefficient selection and shift
 implementation (CCSSI)**: there is no multiplier and no DSP slice. This repository builds the estimator in five implementations that
 agree bit for bit, measures its accuracy against the word length on synthetic biomedical signals
 and on twelve photographs at their own sizes plus a resolution ladder from QCIF to 1080p, and gives
-every result for the constants of the paper (Table 1) and for a second, finer constant set.
+every result for the constants of the paper (Table 1) and for a second, finer constant set. It also
+builds the estimator with an ordinary-multiplier lane and a CORDIC lane in place of the CCSSI lane
+and compares the three in accuracy, area, logic depth and switching activity.
 
 **Results page:** [`artifact/index.html`](artifact/index.html) is a self-contained page with every
 number of this README, the evidence behind each one, and checks that re-run in the browser: an
@@ -35,6 +37,7 @@ the file and open it; no network access needed). The full tables are in
 |---|---|---|
 | Estimator | 128-point Welch PSD, 50 % overlap, 64-sample chunks, rectangular / Hann / Hamming / Blackman window (1, 3, 3, 5 taps in frequency, Table 3), K = 2^log2k segments per PSD (4-bit log2k) | all implementations |
 | Multipliers | **none**: one CCSSI lane (two signed digits per Gaussian coefficient, four per normaliser or tap); Yosys maps it to **0 DSP48E1** at every word length | RTL, Yosys |
+| Multiplier and CORDIC lanes | drop into the same estimator (`MODE` = 2, 3). At equal accuracy CCSSI is smaller and 3.5× shallower than the CORDIC (fine set against 10 micro-rotations, W = 16: 2,594 against 3,014 LUT, 21 against 73 cells on the longest path); the DSP multiplier lane takes 176 LUT + 4 DSP48E1; against exact Welch all lanes agree within 0.2 dB on four of five signals | Yosys, Icarus Verilog, `scripts/compare_lanes.py` |
 | Schedule | **794 clocks** per chunk (922 with Blackman), 257 for the first chunk of a record: 0.0806 samples per clock; the lane is busy 76.6 % of the clocks | cycle model = RTL, word by word |
 | FFT alone | SNR **31.4 dB** with the paper's constants (Table 1 places r = 5, 6, 7 up to 4.38° off), **55.7 dB** with the fine constants, the same 50 shift-add adders | 400 random chunks, W = 8 … 24 |
 | PSD against exact Welch | levels off at the limit of the 8-tap merge: ECoG-like **34.8 dB**, fNIRS-like 63.9 dB, pink 34.8 dB, white 20.2 dB; the merge also lifts weak high-frequency bins by up to 9.4 dB (ECoG-like) | float model of the algorithm against exact Welch |
@@ -43,9 +46,9 @@ the file and open it; no network access needed). The full tables are in
 | 12 photographs | 384 × 191 to 1411 × 1411 pixels, every row a record: 47.6 to 67.7 dB against the float model at W = 12; against exact Welch each reaches its merge limit at W = 16, 21.8 to 57.7 dB | `results/photos.json` |
 | Resolution ladder | QCIF to 1080p of three photographs at W = 12 and 16: larger frames allow larger K and reach higher SQNR; W = 16 adds 1.7 to 15.5 dB against the float model and changes the SQNR against exact Welch by ≤ 0.3 dB | `results/ladder.json` |
 | Low-power measures | read enables, lane clock enables and operand isolation: **10.9 %** fewer register toggles at identical outputs | Icarus Verilog, LP = 1 against LP = 0 |
-| Verification | 11 vector sets, 3,840 PSD words, 1,408 lane products: Python, RTL (LP = 1 and LP = 0), HLS C simulation, Octave and the page's JavaScript model all pass; 15 of 15 RTL mutants fail the vectors | `scripts/verify_all.py`, `scripts/mutation_test.py` |
+| Verification | 15 vector sets (4 with the multiplier and CORDIC lanes), 5,248 PSD words, 2,816 lane outputs: Python, RTL (LP = 1 and LP = 0), HLS C simulation, Octave and the page's JavaScript model all pass; 15 of 15 RTL mutants fail the vectors | `scripts/verify_all.py`, `scripts/mutation_test.py` |
 | FPGA, the paper | 0 DSP, 2448 LUT, 2474 FF, 120 Msps, 96 mW (Artix-7, Table 5) | quoted |
-| FPGA, this repository's RTL | Yosys (W = 16, paper's constants): 4,948 LUT, 1,825 FF, 2 RAMB18, 0 DSP; Vivado: ${\color{red}\textsf{pending}}$ | `scripts/vivado_synth.tcl` not run yet |
+| FPGA, this repository's RTL | Yosys (W = 16, paper's constants): 4,968 LUT, 1,825 FF, 2 RAMB18, 0 DSP; Vivado: ${\color{red}\textsf{pending}}$ | `scripts/vivado_synth.tcl` not run yet |
 
 ## Architecture
 
@@ -237,7 +240,7 @@ Welch up to 4.5 at 1080p, where the frames are upsampled); the merge flattens th
 
 (a) Yosys `synth_xilinx -family xc7` cell counts against W for both constant sets: no DSP slice at
 any W; the paper's Vivado figures (Table 5) are drawn for reference. (b) With the paper's
-constants the one CCSSI lane takes 41 to 47 % of the LUTs (47 to 51 % with the fine constants).
+constants the one CCSSI lane takes 41 to 47 % of the LUTs (45 to 51 % with the fine constants).
 (c) Register-bit toggles per block, measured in Icarus Verilog with the low-power measures on and
 off: read enables, clock enables of the lane and operand isolation remove 10.9 % of the toggles
 (34 % in the merge buffers). (d) 448 words of 2W bits hold the chunk, the previous chunk spectrum,
@@ -245,11 +248,11 @@ the merge buffers and the averages.
 
 | W | Constants | LUT | of which the lane | FF | CARRY4 | LUTRAM cells | Block RAM | DSP |
 |---:|---|---:|---:|---:|---:|---:|---|---:|
-| 8 | paper | 3,314 | 1,543 | 1,153 | 318 | 48 | – | 0 |
-| 10 | paper | 3,785 | 1,693 | 1,337 | 345 | 58 | – | 0 |
-| 12 | paper | 4,217 | 1,819 | 1,473 | 402 | 32 | 2 RAMB18 | 0 |
-| 16 | paper | 4,948 | 2,089 | 1,825 | 480 | 46 | 2 RAMB18 | 0 |
-| 16 | fine | 5,477 | 2,584 | 1,830 | 492 | 46 | 2 RAMB18 | 0 |
+| 8 | paper | 3,313 | 1,543 | 1,153 | 318 | 48 | – | 0 |
+| 10 | paper | 3,782 | 1,693 | 1,337 | 345 | 58 | – | 0 |
+| 12 | paper | 4,220 | 1,819 | 1,473 | 402 | 32 | 2 RAMB18 | 0 |
+| 16 | paper | 4,968 | 2,089 | 1,825 | 480 | 46 | 2 RAMB18 | 0 |
+| 16 | fine | 5,365 | 2,450 | 1,830 | 492 | 46 | 2 RAMB18 | 0 |
 | 24 | paper | 6,393 | 2,619 | 2,529 | 654 | 64 | 2 RAMB36 | 0 |
 
 Yosys 0.33 technology-mapping counts, not Vivado results (all ten builds are in
@@ -300,13 +303,186 @@ These follow from the models and are reproduced by the scripts named.
   fNIR records) are not compared here: the records are not redistributed, and the experiments use
   synthetic ECoG-like and fNIRS-like signals instead (`signals.load_record` reads a record file).
 
+## Ordinary multiplication, CORDIC and CCSSI
+
+Every product of the estimator runs through one lane: the 96 twiddles of each FFT and the 512 FD
+and window taps of each segment (640 with Blackman). To compare CCSSI with the usual alternatives,
+the repository builds that lane in two more ways, a complex multiplication by coefficients from a
+ROM and a CORDIC rotation, and runs the same estimator, the same schedule and the same tests with
+each. The three lanes are plug-compatible: the same ports, two register stages and an exact
+product with E = 14 fraction bits that the consumer rounds once and saturates. The controller, the
+794-clock schedule, the memories and the merge do not change, so every difference below is the
+arithmetic of the lane. One parameter selects the lane everywhere: `MODE` = 0 and 1 the CCSSI lane with the
+paper's or the fine constants, 2 the multiplier, 3 the CORDIC (`Config(mode=...)` in Python,
+`-DMBW_MODE` in the HLS kernel, `mbw_cfg(w, mode, ...)` in MATLAB).
+
+![Three lanes](figures/lane_methods.png)
+
+| | Ordinary multiplication (`rtl/mbw_lane_mult.v`) | CORDIC (`rtl/mbw_lane_cordic.v`) | CCSSI (`rtl/mbw_lane.v`) |
+|---|---|---|---|
+| twiddle W64^e | (−j)^q · (C_r + j s S_r) | (−j)^q, then NI = 10 micro-rotations by ±atan 2⁻ⁱ, then K₁₀ | (−j)^q · (a_r + j s b_r) · N_r |
+| constants | C_r = round(2¹⁴ cos rπ/32), S_r = round(2¹⁴ sin rπ/32): 16-bit integers | angles round(2¹⁶ rπ/32), arctangents round(2¹⁶ atan 2⁻ⁱ), K₁₀ = 9952 · 2⁻¹⁴ (four signed digits) | Gaussian integers with two signed digits per coefficient, normalisers with four |
+| stage 1 | four (W + 3) × 16-bit products | 10 add-subtract stages on x, y (W + 8 bits, 4 guard bits) steered by z (18 bits); bypassed for r = 0 and taps | four branches of two shifted copies, two adders |
+| stage 2 | two adders: u_re C ∓ u_im S, u_im C ± u_re S | four-term shift-and-add normaliser (K₁₀, 2¹⁴ or the tap), drop 4 guard bits | four-term shift-and-add normaliser or tap |
+| ROM | 25 × (16 + 16) bits | 9 angles, 10 arctangents, 25 normalisers and taps | 9 Gaussian integers, 25 normalisers and taps |
+| adders / multipliers | 2 / 4 | 36 / 0 | 12 / 0 |
+| FD and window taps | C = tap, S = 0 | no rotation, the normaliser is the tap | r = 0, the normaliser is the tap |
+
+The filter taps are the same integers (×2⁻¹⁴) in every lane, so the FD filter and the window give
+identical outputs; only the twiddles differ, and each lane takes its error from a different place.
+The multiplier's only error is the rounding of its coefficients, at most 2⁻¹⁵ per component
+(√2 · 2⁻¹⁵ = 4.3·10⁻⁵ in magnitude; the worst twiddle is 3.3·10⁻⁵ off). After ten micro-rotations the
+CORDIC's residual angle is at most atan 2⁻⁹ = 1.95·10⁻³, and its worst error is 1.9·10⁻³; from
+fourteen micro-rotations on, the four-digit K (9952 · 2⁻¹⁴ = 0.607422 against 0.607253) sets a floor
+of 2.8·10⁻⁴. CCSSI multiplies exactly by integers, so its error is the angle of its Gaussian
+integers: 7.6·10⁻² for Table 1, 2.3·10⁻³ for the fine set. A CORDIC needs 5 micro-rotations to
+match the worst error of Table 1 (6 to match its FFT SNR) and 10 to match the fine set; NI = 10 is
+the CORDIC lane of the estimator.
+
+![Accuracy of the three lanes](figures/lane_accuracy.png)
+
+(a) The twiddle error per angle; r = 0 is exact in every lane. (b) Accuracy against LUTs at
+W = 16: the CORDIC with 4 … 16 micro-rotations, the multiplier with 4 … 14 coefficient bits mapped
+to LUTs, the two CCSSI sets and the DSP multiplier. (c) The FFT alone: the twiddle error of each
+lane sets its plateau; the multiplier gains about 6 dB per bit up to W = 18 and levels off at
+92.9 dB. (d) The whole estimator on the ECoG-like signal against the float model (solid) and
+against exact Welch (dashed).
+
+| Lane | worst twiddle error | FFT SNR, W = 16 | FFT SNR, W = 24 |
+|---|---:|---:|---:|
+| CCSSI, Table 1 | 7.6·10⁻² | 31.3 | 31.4 |
+| CCSSI, fine | 2.3·10⁻³ | 55.6 | 55.7 |
+| CORDIC, NI = 10 | 1.9·10⁻³ | 57.3 | 57.5 |
+| multiplier, 14-bit coefficients | 3.3·10⁻⁵ | 71.0 | 92.9 |
+
+SNR in dB of the 64-point FFT against FFT(x)/64, 400 random chunks (`results/methods.json`).
+
+| Signal | merge limit | CCSSI, Table 1 | CCSSI, fine | CORDIC, NI = 10 | multiplier |
+|---|---:|---:|---:|---:|---:|
+| ECoG-like | 34.8 | 67.2 / 34.8 | 73.1 / 34.7 | 79.0 / 34.8 | 81.7 / 34.8 |
+| fNIRS-like | 63.9 | 81.9 / 64.0 | 86.2 / 64.1 | 85.3 / 64.1 | 85.7 / 64.2 |
+| pink noise | 34.8 | 59.7 / 34.9 | 71.7 / 34.8 | 76.2 / 34.8 | 76.4 / 34.8 |
+| white noise | 20.2 | 37.4 / 20.2 | 54.3 / 20.2 | 60.8 / 20.2 | 68.4 / 20.2 |
+| three tones | 58.9 | 52.0 / 51.2 | 54.9 / 53.5 | 66.8 / 58.3 | 84.1 / 58.9 |
+
+PSD SQNR in dB at W = 16, against the float model / against exact Welch (Hann, K = 8, 129
+chunks); W = 12 and W = 24 are in [`docs/results.md`](docs/results.md).
+
+![Cost of the three lanes](figures/lane_cost.png)
+
+(a) LUTs of each lane alone against W (Yosys `synth_xilinx -family xc7`; the multiplier once in
+DSP48E1 slices and once in LUTs with `-nodsp`). (b) The whole estimator at W = 16: everything but
+the lane takes 2,875 to 2,915 LUT in every build. (c) Cells on the longest register-to-register
+path (LUT, CARRY4 and MUXF cells, Yosys `ltp`): each micro-rotation adds about 7. (d) Net toggles
+per lane operation of the mapped lanes on the 1,312 lane operations of an estimator run
+(ECoG-like, W = 16, three chunks), simulated in Icarus Verilog with Yosys's cell models.
+
+| Lane, W = 16 | LUT | FF | CARRY4 | MUXF7/8 | DSP48E1 | cells on the longest path | net toggles per operation |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CCSSI, Table 1 | 2,112 | 156 | 192 | 586 | 0 | 21 | 2,001 |
+| CCSSI, fine | 2,594 | 161 | 204 | 798 | 0 | 21 | 2,457 |
+| CORDIC, NI = 10 | 3,014 | 148 | 392 | 839 | 0 | 73 | 3,353 |
+| multiplier, LUTs | 2,742 | 213 | 82 | 504 | 0 | 23 | 1,180 |
+| multiplier, DSP48E1 | 176 | 73 | 46 | 0 | 4 | 12 | 355 |
+
+| Estimator (`mbw_top`) | W = 16: LUT | of which the lane | FF | CARRY4 | DSP48E1 | W = 24: LUT | DSP48E1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CCSSI, Table 1 | 4,968 | 2,089 | 1,825 | 480 | 0 | 6,393 | 0 |
+| CCSSI, fine | 5,365 | 2,450 | 1,830 | 492 | 0 | 6,844 | 0 |
+| CORDIC, NI = 10 | 5,901 | 3,014 | 1,817 | 680 | 0 | 7,617 | 0 |
+| multiplier, LUTs | 5,928 | 3,047 | 1,882 | 370 | 0 | 7,733 | 0 |
+| multiplier, DSP48E1 | 3,051 | 176 | 1,742 | 334 | 4 | 3,981 | 8 |
+
+Every build has the same memories (2 RAMB18 at W = 16, 2 RAMB36 at W = 24). Yosys 0.33
+technology mapping, not Vivado; W = 8 … 24 are in [`docs/results.md`](docs/results.md).
+
+| CORDIC micro-rotations | worst twiddle error | FFT SNR, W = 16 | FFT SNR, W = 24 | LUT | cells on the longest path |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 1.0·10⁻¹ | 22.0 | 22.1 | 2,514 | 34 |
+| 5 | 5.9·10⁻² | 28.6 | 28.7 | 2,601 | 40 |
+| 6 | 2.7·10⁻² | 35.4 | 35.3 | 2,689 | 46 |
+| 8 | 7.6·10⁻³ | 44.8 | 44.9 | 2,855 | 59 |
+| 10 | 1.9·10⁻³ | 57.3 | 57.5 | 3,014 | 73 |
+| 12 | 5.4·10⁻⁴ | 64.5 | 65.7 | 3,177 | 88 |
+| 14 | 3.0·10⁻⁴ | 66.3 | 68.1 | 3,344 | 104 |
+| 16 | 2.8·10⁻⁴ | 66.5 | 68.3 | 3,515 | 121 |
+
+| Multiplier coefficient bits (LUTs) | worst twiddle error | FFT SNR, W = 16 | FFT SNR, W = 24 | LUT | cells on the longest path |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 3.0·10⁻² | 32.2 | 32.2 | 1,583 | 22 |
+| 6 | 9.7·10⁻³ | 41.8 | 41.8 | 1,833 | 22 |
+| 8 | 1.9·10⁻³ | 56.6 | 56.8 | 1,946 | 22 |
+| 10 | 5.7·10⁻⁴ | 67.6 | 70.3 | 2,406 | 21 |
+| 12 | 1.3·10⁻⁴ | 70.3 | 77.8 | 2,517 | 24 |
+| 14 | 3.3·10⁻⁵ | 71.1 | 93.0 | 2,742 | 23 |
+
+The lane alone at W = 16; FFT SNR on 100 random chunks. On the same chunks the CCSSI lane gives
+31.4 dB at W = 16 and 24 with Table 1 (2,112 LUT) and 55.7 and 55.8 dB with the fine set
+(2,594 LUT); both have 21 cells on the longest path.
+
+What the comparison shows:
+
+* **Against the CORDIC, CCSSI is smaller and much shallower at equal accuracy.** For Table 1's
+  worst error a CORDIC needs 5 micro-rotations: 2,601 LUT and 40 cells on the longest path against
+  2,112 LUT and 21 cells. For the fine set's it needs 10: 3,014 LUT and 73 cells against 2,594 LUT
+  and 21 cells. The micro-rotations form one chain of add-subtract stages within a clock, about
+  7 cells each; pipelining it would lengthen the lane's latency and change the schedule.
+* **The DSP multiplier is the smallest lane in fabric and the most accurate one.** 176 LUT and
+  4 DSP48E1 (8 at W = 24, where the 27-bit operand exceeds the 25-bit input of a slice) make the
+  estimator 3,051 LUT instead of 4,968, with a worst twiddle error 68× smaller than the fine set's.
+  The LUTs of the CCSSI lane are the price of using no DSP slice.
+* **Without DSP slices, a multiplier with fewer coefficient bits is smaller than CCSSI at equal
+  FFT SNR in this mapping.** The 14-bit LUT multiplier (2,742 LUT) lies between the two CCSSI
+  sets; with 8 coefficient bits it reaches 56.6 dB with 1,946 LUT (fine CCSSI: 55.7 dB,
+  2,594 LUT), with 4 bits 32.2 dB with 1,583 LUT (Table 1: 31.4 dB, 2,112 LUT). The CCSSI lane has
+  few adders (12), but each of its 16 shifted copies takes its shift amount from a term ROM and is
+  therefore a barrel shifter (8 positions in stage 1; 16 positions, 41 bits wide, in stage 2 at
+  W = 16).
+* **The merge, not the lane, sets the accuracy of the estimator.** Against exact Welch the four
+  lanes agree within 0.2 dB on the ECoG-like, fNIRS-like, pink and white signals at W = 16; only
+  the three-tone signal, where the merge error is small, separates them (51.2, 53.5, 58.3 and
+  58.9 dB, merge limit 58.9 dB). Against the float model they span 67.2 to 81.7 dB (ECoG-like).
+* **The CORDIC switches the most.** On the same 1,312 lane operations the CORDIC lane makes 3,353
+  net toggles per operation, the CCSSI lanes 2,001 and 2,457, the LUT multiplier 1,180 and the DSP
+  multiplier 355 (its slices not counted). These are zero-delay counts without glitches: they rank
+  the fabric logic, they are not a power figure.
+* **The paper's Table 5** compares the proposed estimator with estimators built around other FFTs
+  (a single-CORDIC FFT with 0 DSP and 2,486 LUT, a radix-2-4 FFT with 64 DSP). Here only the lane
+  changes inside one estimator.
+
+| `mbw_top`, W = 16, Vivado (xc7a35t) | `-tclargs` | LUT | FF | DSP | WNS at 10 ns | power |
+|---|---|---:|---:|---:|---:|---:|
+| CCSSI, Table 1 | `16 0` | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ |
+| CCSSI, fine | `16 1` | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ |
+| multiplier | `16 2` | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ |
+| CORDIC, NI = 10 | `16 3` | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ | ${\color{red}\textsf{pending}}$ |
+
+`vivado -mode batch -source scripts/vivado_synth.tcl -tclargs 16 M` synthesises, places and routes
+`mbw_top` with lane M and writes the utilisation, timing and power reports.
+
+**Running the comparison.**
+
+```bash
+make compare         # smoke test, about a minute: python3 scripts/compare_lanes.py --synth --quick
+make compare-full    # every number of this section, about half an hour -> results/lanes.json
+```
+
+`scripts/compare_lanes.py` exits with an error unless every lane reproduces its lane file in Icarus
+Verilog bit for bit (`vectors/lane_<mode>.txt`, the same 704 inputs in each), the filter taps give
+the same outputs in every lane, the worst errors are ordered multiplier < CORDIC ≤ fine < Table 1
+with 5 and 10 micro-rotations as the equal-accuracy CORDICs, and Yosys puts DSP48E1 slices only
+into the multiplier lane. `bash scripts/smoke_test.sh` runs it as its last step and the CI job
+`lanes` on every push. Four golden vector sets use the new lanes (`w16_mult_hann_k4`,
+`w16_cordic_hann_k4`, `w24_mult_blackman_k2`, `w8_cordic_hann_k1`) and pass in every
+implementation, like the others.
+
 ## Verification
 
 ![Verification](figures/verification.png)
 
-(a) The Python model writes the golden vectors (`vectors/`, 11 sets, 3,840 PSD words, the clock of
-every word, 1,408 lane products, SHA-256 manifest); four further implementations must reproduce
-them. (b) Every set passes in every implementation. (c) Fifteen faults injected into the RTL,
+(a) The Python model writes the golden vectors (`vectors/`, 15 sets, 5,248 PSD words, the clock of
+every word, 2,816 lane outputs of the four lanes, SHA-256 manifest); four further implementations
+must reproduce them. (b) Every set passes in every implementation. (c) Fifteen faults injected into the RTL,
 from rounding rules and signs to the bank map and one clock of delay, each fail at least three of
 four vector sets; one equivalent mutant (another bijective address map) passes, as it must.
 
@@ -318,6 +494,7 @@ four vector sets; one equivalent mutant (another bijective address map) passes, 
 | MATLAB | `run_tests` under GNU Octave: every word and every lane product | CI job `octave` |
 | Results page | a JavaScript model of the estimator, written for the page, replays every set clock by clock and recomputes every constant; eleven faults in it are caught | CI job `artifact`; `node artifact/tests/selfcheck.js` |
 | Synthesis | Yosys `synth_xilinx`: no DSP48E1 | CI job `synth`; `scripts/yosys_synth.py` |
+| Lane comparison | the four lanes in Icarus Verilog against their lane files; identical taps; the order of the twiddle errors; the equal-accuracy CORDICs; DSP48E1 only in the multiplier lane | CI job `lanes`; `scripts/compare_lanes.py` |
 
 `python3 scripts/verify_all.py` runs every flow whose tool is installed and records the outcome in
 `results/verification.json`; `python3 scripts/make_artifact.py --check` reruns every experiment and
@@ -353,6 +530,7 @@ print(reference.sqnr_db(reference.welch_exact(x, "hann", 8), r.psd))         # a
 | `make verify` | every flow → `results/verification.json` |
 | `make experiments` | `results/*.json` of the Python experiments (about two minutes) |
 | `make synth` / `make activity` / `make mutants` | Yosys counts / switching activity / RTL fault injection |
+| `make compare` / `make compare-full` | ordinary multiplication, CORDIC and CCSSI: smoke test, about a minute / every number of the comparison → `results/lanes.json` |
 | `make figures` / `make report` / `make artifact` | `figures/*.png` / `docs/results.md` / the results page |
 | `make check` | rerun the experiments; compare the build record and `docs/results.md` with what is committed |
 | `vitis_hls -f hls/run_hls.tcl` | HLS C simulation, synthesis and IP export of `mbw_top` |
@@ -362,10 +540,12 @@ print(reference.sqnr_db(reference.welch_exact(x, "hann", 8), r.psd))         # a
 
 ```
 python/mbwelch/   bit-accurate models (fft64, merge, window, estimator), CCSSI constants (ccssi),
-                  cycle-accurate schedule, references, signals, photographs, experiments (analysis),
-                  code generation (emit), golden vectors, build record (evidence)
+                  multiplier and CORDIC lanes (rotators), cycle-accurate schedule, references,
+                  signals, photographs, experiments (analysis), code generation (emit), golden
+                  vectors, build record (evidence)
 python/tests/     unit tests
-rtl/              Verilog: mbw_top, mbw_lane (CCSSI), mbw_ram, generated constants (mbw_consts.vh)
+rtl/              Verilog: mbw_top, mbw_lane (CCSSI), mbw_lane_mult (multiplier), mbw_lane_cordic
+                  (CORDIC), mbw_ram, generated constants (mbw_consts.vh)
 sim/              self-checking test benches (Icarus Verilog)
 hls/              Vitis HLS kernel, C test bench, stand-in headers, run_hls.tcl
 matlab/           bit-accurate MATLAB / Octave functions and run_tests
@@ -374,8 +554,8 @@ results/          experiment results (JSON) and the RTL trace
 artifact/         results page (index.html), its sources, data and self-check
 figures/          figures of this README (scripts/make_figures.py)
 docs/             results.md (generated), implementation.md
-scripts/          runners (RTL, HLS, all flows), synthesis, activity, fault injection, figures, page, report,
-                  smoke test, Vivado flow
+scripts/          runners (RTL, HLS, all flows), synthesis, activity, fault injection, lane comparison,
+                  figures, page, report, smoke test, Vivado flow
 ```
 
 ## Citation

@@ -8,7 +8,8 @@ For every set ``<name>``:
 ``<name>_in.txt``   the same in decimal: gap first re im
 ``<name>_out.hex``  one expected PSD word per line (2W bits, hex)
 ``<name>_out.txt``  bin psd clock (decimal; clock = cycle at which out_valid shows the word)
-``lane_<mode>.txt`` CCSSI lane: vr vi q r s idx pr pi (exact products), every constant
+``lane_<mode>.txt`` one lane (CCSSI paper / fine, multiplier, CORDIC): vr vi q r s idx pr pi,
+                    every rotation and every constant, the same inputs for every lane
 
 ``manifest.json`` lists the sets with their configuration, sizes, the clock of the first output
 and SHA-256 digests.  ``python -m mbwelch vectors`` rebuilds everything; the tests check that
@@ -22,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import ccssi, config, schedule, signals
+from . import config, rotators, schedule, signals
 from .config import Config
 from .estimator import welch_fixed
 
@@ -61,6 +62,11 @@ SETS = [
     ("w16_paper_blackman_k4_iq", Config(16, "paper", "blackman", 2), [("iq", 9, 9)], None),
     ("w16_fine_rect_k2_stress", Config(16, "fine", "rect", 1), [("stress", 5, 10)], None),
     ("w14_paper_hann_k2_gaps", Config(14, "paper", "hann", 1), [("ar2", 6, 11), ("pink", 5, 12)], "random"),
+    # comparison lanes (rotators): the same records as sets above, so the outputs can be compared
+    ("w16_mult_hann_k4", Config(16, "mult", "hann", 2), [("ecog_like", 9, 1), ("ecog_like", 5, 2)], None),
+    ("w16_cordic_hann_k4", Config(16, "cordic", "hann", 2), [("ecog_like", 9, 1), ("ecog_like", 5, 2)], None),
+    ("w24_mult_blackman_k2", Config(24, "mult", "blackman", 1), [("ecog_like", 5, 7)], None),
+    ("w8_cordic_hann_k1", Config(8, "cordic", "hann", 0), [("tones", 4, 8)], None),
 ]
 
 
@@ -133,7 +139,8 @@ def write_set(name, cfg, d, out=VEC) -> dict:
 
 
 def lane_vectors(mode: str, n_rand: int = 6, seed: int = 0) -> str:
-    """Exact lane products for every rotation (q, r, s) and every normaliser / tap index."""
+    """Lane outputs for every rotation (q, r, s) and every normaliser / tap index (the same
+    inputs for every lane: the seed does not depend on the mode)."""
     rng = np.random.default_rng(seed)
     w = 24
     lines = []
@@ -142,9 +149,8 @@ def lane_vectors(mode: str, n_rand: int = 6, seed: int = 0) -> str:
     cases += [(0, 0, 1, i) for i in range(9, 25)]
     for q, r, s, idx in cases:
         vals = [(lim, -lim - 1), (-lim - 1, lim)] + [tuple(rng.integers(-lim - 1, lim + 1, size=2)) for _ in range(n_rand)]
-        n_int = [v for _, _, v in ccssi.scale_table(mode)][idx]
         for vr, vi in vals:
-            pr, pi = ccssi.lane(np.int64(vr), np.int64(vi), q, r, 1 if s else -1, n_int, mode)
+            pr, pi = rotators.lane(np.int64(vr), np.int64(vi), q, r, 1 if s else -1, idx, mode)
             lines.append(f"{vr} {vi} {q} {r} {s} {idx} {int(pr)} {int(pi)}")
     return "\n".join(lines) + "\n"
 
@@ -156,10 +162,10 @@ def build(out: Path = VEC) -> dict:
         d = build_set(name, cfg, recs, gaps)
         man[name] = write_set(name, cfg, d, out)
     lanes = {}
-    for mode in config.MODES:
+    for mode in config.METHODS:
         txt = lane_vectors(mode)
         (out / f"lane_{mode}.txt").write_text(txt)
-        lanes[mode] = {"file": f"lane_{mode}.txt", "lines": txt.count("\n"),
+        lanes[mode] = {"file": f"lane_{mode}.txt", "mode_id": config.MODE_ID[mode], "lines": txt.count("\n"),
                        "sha256": hashlib.sha256(txt.encode()).hexdigest()}
     manifest = {"sets": man, "lanes": lanes, "format": __doc__.strip().splitlines()[0]}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")

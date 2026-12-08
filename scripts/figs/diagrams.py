@@ -609,8 +609,8 @@ def verification(out) -> None:
     nsets = len(man["sets"])
     nwords = sum(e["n_out"] for e in man["sets"].values())
     nlane = sum(v["lines"] for v in man["lanes"].values())
-    fig = plt.figure(figsize=(13.0, 10.6))
-    gs = fig.add_gridspec(2, 2, height_ratios=[0.62, 1.0], width_ratios=[1.18, 1.0], hspace=0.16, wspace=0.08)
+    fig = plt.figure(figsize=(13.0, 12.0))
+    gs = fig.add_gridspec(2, 2, height_ratios=[0.62, 1.2], width_ratios=[1.18, 1.0], hspace=0.14, wspace=0.08)
 
     # ---------------- (a) the flow
     ax = fig.add_subplot(gs[0, :])
@@ -619,7 +619,7 @@ def verification(out) -> None:
     ax.axis("off")
     S.panel_label(ax, "a", x=0.0, y=1.0)
     ax.text(0.03, 1.0, f"One Python model writes the golden vectors; four implementations must reproduce every word "
-            f"({nsets} sets, {nwords} PSD words, {nlane} lane products)", transform=ax.transAxes, fontsize=9.5,
+            f"({nsets} sets, {nwords} PSD words, {nlane} lane outputs)", transform=ax.transAxes, fontsize=9.5,
             va="center")
     blk(ax, 0.3, 1.5, 3.3, 2.4, "Python model", "bit-accurate (numpy int64)\ncycle-accurate schedule\n"
         f"{flows['python']['sets'].get('unit tests', '')}", fill=S.BF_FILL, edge=S.BF_EDGE, fs=9, sub_fs=7.4)
@@ -627,11 +627,11 @@ def verification(out) -> None:
     wire(ax, [(3.6, 2.7), (4.5, 2.7)], lw=1.4)
     targets = [("rtl", "Verilog RTL (Icarus)", "every word, its bin, its clock;\nagain with LP = 0", S.S1),
                ("hls", "HLS C++ (g++ C-sim)", "every word and its bin,\none chunk per call", S.S2),
-               ("octave", "MATLAB (GNU Octave)", "every word and\nevery lane product", S.S3),
+               ("octave", "MATLAB (GNU Octave)", "every word and\nevery lane output", S.S3),
                ("js", "results page (Node)", "replays a set and checks\nthe SHA-256 of the files", S.S4)]
     for i, (key, nm, sub, c) in enumerate(targets):
         y = 4.35 - i * 1.18
-        S.box(ax, 8.6, y - 0.47, 4.7, 0.94, "", fill="#ffffff", edge=c, lw=1.3, radius=0.06)
+        S.box(ax, 8.6, y - 0.47, 5.15, 0.94, "", fill="#ffffff", edge=c, lw=1.3, radius=0.06)
         S.label(ax, 8.8, y + 0.2, nm, fs=8.6, bold=True, ha="left", color=S.INK)
         S.label(ax, 8.8, y - 0.2, sub, fs=7.0, color=S.INK2, ha="left")
         f = flows.get(key, {})
@@ -641,7 +641,7 @@ def verification(out) -> None:
         else:
             good = sum(1 for v in f["sets"].values() if v.startswith("PASS"))
             st, col = f"{good}/{n} pass", ("#1a9850" if f["ok"] else "#d73027")
-        S.label(ax, 13.15, y + 0.2, st, fs=8.2, bold=True, ha="right", color=col)
+        S.label(ax, 13.6, y + 0.2, st, fs=8.2, bold=True, ha="right", color=col)
         wire(ax, [(7.2, 2.7), (7.9, 2.7), (7.9, y), (8.6, y)], lw=1.0, ms=6)
     S.box(ax, 14.2, 0.95, 5.6, 3.9, "", fill=S.CTL_FILL, edge=S.CTL_EDGE, lw=1.0, radius=0.06)
     S.label(ax, 14.4, 4.5, "Also checked", fs=8.8, bold=True, ha="left", color=S.INK)
@@ -650,7 +650,7 @@ def verification(out) -> None:
     det = sum(1 for m in mut["mutants"] if m["expected"] == "fail" and m["as_expected"])
     nf = sum(1 for m in mut["mutants"] if m["expected"] == "fail")
     lines = [f"Verilator lint -Wall: {nl} of {len(lint.get('sets', {}))} builds clean",
-             "(W = 8, 16, 24, both constant sets)",
+             "(W = 8, 16, 24; MODE 0 … 3, every lane)",
              f"fault injection: {det} of {nf} RTL mutants caught (c),",
              "1 equivalent mutant passes, as it must",
              "Yosys synth_xilinx for W = 8..24, both sets",
@@ -666,12 +666,12 @@ def verification(out) -> None:
     S.panel_label(ax, "b", x=-0.01, y=1.04)
     ax.text(0.03, 1.04, "Every vector set passes in every implementation", transform=ax.transAxes, fontsize=9.5,
             va="center")
-    rows = [("lane_paper", None), ("lane_fine", None)] + [(n, e) for n, e in man["sets"].items()]
+    rows = [(f"lane_{m}", None) for m in man["lanes"]] + [(n, e) for n, e in man["sets"].items()]
     spec = {n: (recs, gk) for n, _, recs, gk in V.SETS}
     cols = [("set", 3.6), ("input", 2.75), ("chunks", 1.1), ("words", 0.95)] + [(lab, 1.0) for _, lab in FLOW_COLS]
     xs = np.cumsum([0] + [w for _, w in cols])
     ax.set_xlim(0, xs[-1])
-    ax.set_ylim(len(rows) + 0.9, -0.3)
+    ax.set_ylim(len(rows) + 1.25, -0.3)
     ax.axis("off")
     for j, (lab, w) in enumerate(cols):
         ax.text(xs[j] + (0.08 if j < 4 else w / 2), 0.25, lab, ha="left" if j < 4 else "center", va="center",
@@ -682,7 +682,7 @@ def verification(out) -> None:
             ax.add_patch(Rectangle((0, y - 0.5), xs[-1], 1.0, facecolor="#f6f6f6", edgecolor="none", zorder=0))
         if e is None:
             mode = name.split("_")[1]
-            desc = f"{man['lanes'][mode]['lines']} lane products"
+            desc = f"{man['lanes'][mode]['lines']} lane outputs"
             words, chunks = "", ""
             label = f"lane_{mode}"
         else:
@@ -714,7 +714,7 @@ def verification(out) -> None:
             else:
                 ax.text(x0 + cols[4 + j][1] / 2, y, "n/a" if st == "n/a" else "not run", ha="center", va="center",
                         fontsize=6.4, color=S.NEUTRAL)
-    ax.text(0.08, len(rows) + 0.75, "chunks of 64 samples per record; the RTL also checks the clock of every "
+    ax.text(0.08, len(rows) + 1.0, "chunks of 64 samples per record; the RTL also checks the clock of every "
             "word; the HLS kernel has no separate lane test", fontsize=6.6, color=S.INK2, va="center")
 
     # ---------------- (c) mutants x sets
@@ -735,7 +735,7 @@ def verification(out) -> None:
         e = man["sets"][sname]
         ax.text(xs[1 + j] + widths[1 + j] / 2, 0.0, f"W={e['w']}\n{e['window'][:5]}\nK={1 << e['log2k']}", ha="center",
                 va="center", fontsize=6.6, color=S.INK, linespacing=1.05)
-    ax.text(0.05, 0.0, "mutation of rtl/mbw_top.v", fontsize=7.4, fontweight="bold", va="center", color=S.INK)
+    ax.text(0.05, 0.0, "mutation of the RTL (rtl/)", fontsize=7.4, fontweight="bold", va="center", color=S.INK)
     for i, m in enumerate(ms):
         y = i + 1.0
         short = re.sub(r"\s*\([^()]*\s[^()]*\)$", "", m["mutation"]) + (" (equivalent)" if m["expected"] == "pass" else "")
@@ -762,4 +762,214 @@ def verification(out) -> None:
             ax.text(x0 + widths[1 + j] / 2, y, txt, ha="center", va="center", fontsize=6.6, color=tc)
     ax.text(0.05, len(ms) + 0.7, "cell: PSD words that differ (value, or clock where marked clk); blind: the "
             "mutant passes this set", fontsize=6.6, color=S.INK2, va="center")
+    S.save(fig, out)
+
+
+# ------------------------------------------------------------------ 6. three ways to multiply in the lane
+_SUP = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def sci(x: float, d: int = 2) -> str:
+    """3.29e-05 -> '3.29·10⁻⁵' (plain numbers for 0.1 <= |x| < 1000)."""
+    if x == 0 or 0.1 <= abs(x) < 1000:
+        return f"{x:.{d + 1}g}"
+    m, e = f"{x:.{d}e}".split("e")
+    return f"{m}·10{str(int(e)).translate(_SUP)}"
+
+
+def _lane_stats():
+    """Numbers for the side panels of the lane diagram: models (results/methods.json) and
+    Yosys / activity (results/lanes.json); missing files give dashes."""
+    def load(name):
+        p = ROOT / "results" / name
+        return json.loads(p.read_text()) if p.exists() else {}
+    me, la = load("methods.json"), load("lanes.json")
+    fft16 = {r["method"]: r["snr"] for r in me.get("fft", []) if r["w"] == 16}
+    syn = {x["variant"]: x for x in la.get("lanes", []) if x["w"] == 16}
+    act = {x["variant"]: x for x in la.get("activity", {}).get("rows", [])}
+    return me, fft16, syn, act
+
+
+def lane_methods(out) -> None:
+    from mbwelch import rotators
+    me, fft16, syn, act = _lane_stats()
+    ni, gg = rotators.NI, rotators.GUARD
+    fig, ax = S.canvas(23.4, 14.2, scale=0.6)
+    title(ax, 0.2, 13.85, "Three ways to multiply in the lane: ordinary multiplication, CORDIC and CCSSI",
+          "the same ports, the same two-clock latency and the same output scale (E = 14, one rounding in the consumer): "
+          "mbw_top takes any of them (MODE = 2, 3, 0 or 1)")
+    rows = [("mult", 10.75, "Ordinary multiplication", "p = ((−j)^q v)(C + j s S)"),
+            ("cordic", 6.55, f"CORDIC, NI = {ni}", "x, y ← rotate by ±atan 2⁻ⁱ, then ·K"),
+            ("ccssi", 2.35, "CCSSI", "p = ((−j)^q (a + j s b) v) · N")]
+    for key, Y, name, formula in rows:
+        S.box(ax, 0.15, Y - 1.95, 23.1, 3.9, "", fill="#fbfbfb", edge="#e2e2e2", lw=0.8, radius=0.08, z=0)
+        S.label(ax, 0.4, Y + 1.55, name, fs=10, bold=True, ha="left", color=S.INK)
+        S.label(ax, 0.4, Y + 1.18, formula, fs=7.6, ha="left", color=S.INK2)
+        S.label(ax, 0.4, Y + 0.25, "v", fs=9, bold=True, ha="left", color=S.INK)
+        wire(ax, [(0.65, Y), (2.2, Y)])
+        tag(ax, 0.4, Y - 0.35, "W+2 bit", ha="left")
+        blk(ax, 2.2, Y - 0.75, 1.35, 1.5, "(−j)^q", "swap /\nnegate", fill=S.IO_FILL, edge=S.INK2, fs=8.4)
+
+    # ---------------------------------------------------------------- ordinary multiplication
+    Y = 10.75
+    prods = [("u_re × C", Y + 1.05), ("u_im × S", Y + 0.35), ("u_im × C", Y - 0.35), ("u_re × S", Y - 1.05)]
+    for nm, yy in prods:
+        S.box(ax, 4.25, yy - 0.29, 2.6, 0.58, "", fill=S.HL_FILL, edge=S.HL_EDGE, lw=1.0, radius=0.05)
+        S.label(ax, 4.42, yy, nm, fs=8.0, bold=True, ha="left", color=S.INK)
+        S.label(ax, 6.7, yy, "⊗", fs=11, color=S.HL_EDGE, ha="right")
+        wire(ax, [(3.55, Y), (3.9, Y), (3.9, yy), (4.25, yy)], lw=0.8, ms=5)
+    S.box(ax, 7.15, Y - 1.4, 0.45, 2.8, "", fill=S.IO_FILL, edge=S.INK2, lw=0.9, radius=0.03)
+    S.label(ax, 7.375, Y, "reg (stage 1)", fs=7.0, rotation=90, color=S.INK2)
+    for _, yy in prods:
+        wire(ax, [(6.85, yy), (7.15, yy)], lw=0.8, ms=5)
+    for yy, s_ in ((Y + 0.7, "∓"), (Y - 0.7, "±")):
+        adder(ax, 8.25, yy, text=s_)
+        wire(ax, [(7.6, yy + 0.35), (7.95, yy + 0.35), (8.1, yy + 0.12)], lw=0.8, ms=5)
+        wire(ax, [(7.6, yy - 0.35), (7.95, yy - 0.35), (8.1, yy - 0.12)], lw=0.8, ms=5)
+        S.box(ax, 8.75, yy - 0.3, 0.45, 0.6, "", fill=S.IO_FILL, edge=S.INK2, lw=0.9, radius=0.03)
+        S.label(ax, 8.975, yy, "reg", fs=6.8, rotation=90, color=S.INK2)
+        wire(ax, [(8.42, yy), (8.75, yy)], lw=0.8, ms=5)
+        wire(ax, [(9.2, yy), (9.65, yy)], lw=0.9, ms=6)
+    S.label(ax, 9.75, Y + 0.7, "p_re", fs=8.4, bold=True, ha="left", color=S.INK)
+    S.label(ax, 9.75, Y - 0.7, "p_im", fs=8.4, bold=True, ha="left", color=S.INK)
+    S.box(ax, 10.9, Y - 1.55, 5.6, 3.1, "", fill=S.CTL_FILL, edge=S.CTL_EDGE, lw=0.8, radius=0.05)
+    for k, line in enumerate([
+            "coefficient ROM (idx): 25 × (C, S), 16 + 16 bit",
+            "idx 0..8: cos, sin(rπ/32) · 2¹⁴ (rounded)",
+            "idx 9..24: FD and window taps, S = 0",
+            "p_re = u_re·C − s·u_im·S",
+            "p_im = u_im·C + s·u_re·S",
+            "four (W+3) × 16-bit multipliers:",
+            "DSP48E1 slices, or LUTs with -nodsp"]):
+        S.label(ax, 11.1, Y + 1.25 - k * 0.4, line, fs=7.2, ha="left", color=S.INK if k in (0, 3, 4) else S.INK2)
+
+    # ---------------------------------------------------------------- CORDIC
+    Y = 6.55
+    blk(ax, 3.85, Y + 0.15, 0.75, 0.8, "≪" + str(gg), None, fill=S.IO_FILL, edge=S.INK2, fs=8.0)
+    wire(ax, [(3.55, Y), (3.7, Y), (3.7, Y + 0.55), (3.85, Y + 0.55)], lw=0.9, ms=6)
+    xs = [5.0, 6.45, 8.6]
+    labels = ["i = 0", "i = 1", f"i = {ni - 1}"]
+    for x0, lb in zip(xs, labels):
+        S.box(ax, x0, Y - 0.05, 1.15, 1.25, "", fill=S.MR_FILL, edge=S.MR_EDGE, lw=1.0, radius=0.05)
+        S.label(ax, x0 + 0.575, Y + 0.95, lb, fs=7.6, bold=True, color=S.INK)
+        S.label(ax, x0 + 0.575, Y + 0.55, "x ∓ y≫i", fs=6.8, color=S.INK2)
+        S.label(ax, x0 + 0.575, Y + 0.22, "y ± x≫i", fs=6.8, color=S.INK2)
+        adder(ax, x0 + 0.575, Y - 0.95, r=0.2, text="∓")
+        wire(ax, [(x0 + 0.575, Y - 0.75), (x0 + 0.575, Y - 0.05)], lw=0.8, color=S.MR_EDGE, ms=5)
+        S.label(ax, x0 + 0.92, Y - 0.42, "σ", fs=7.0, color=S.MR_EDGE)
+    wire(ax, [(4.6, Y + 0.55), (5.0, Y + 0.55)], lw=0.9, ms=6)
+    wire(ax, [(6.15, Y + 0.55), (6.45, Y + 0.55)], lw=0.9, ms=6)
+    wire(ax, [(7.6, Y + 0.55), (7.85, Y + 0.55)], lw=0.9, arrow=False)
+    S.label(ax, 8.22, Y + 0.55, "…", fs=11, color=S.INK)
+    wire(ax, [(8.35, Y + 0.55), (8.6, Y + 0.55)], lw=0.9, ms=6)
+    # z path
+    blk(ax, 3.9, Y - 1.6, 0.95, 0.7, "θ ROM", None, fill=S.CTL_FILL, edge=S.CTL_EDGE, fs=7.2)
+    wire(ax, [(4.85, Y - 1.25), (5.37, Y - 1.25), (5.37, Y - 1.1)], lw=0.8, ms=5, color=S.CTL_EDGE)
+    for a_, b_ in ((5.775, 6.82), (7.225, 7.85)):
+        wire(ax, [(a_ + 0.2, Y - 0.95), (b_ - 0.0, Y - 0.95)], lw=0.8, ms=5, color=S.CTL_EDGE)
+    S.label(ax, 8.22, Y - 0.95, "…", fs=11, color=S.INK)
+    S.label(ax, 6.0, Y - 1.62, "z ∓ atan 2⁻ⁱ  (angle path, 18 bit)", fs=6.8, ha="left", color=S.INK2)
+    # bypass, stage-1 register, normaliser
+    vmux(ax, 10.3, Y + 0.55, h=1.3, text="r = 0")
+    wire(ax, [(9.75, Y + 0.55), (10.12, Y + 0.55)], lw=0.9, ms=6)
+    wire(ax, [(4.8, Y + 0.55), (4.8, Y + 1.45), (10.0, Y + 1.45), (10.0, Y + 0.95), (10.12, Y + 0.95)], lw=0.7, ms=5,
+         color=S.INK2)
+    ax.plot([4.8], [Y + 0.55], "o", ms=3.2, color=S.INK, zorder=6)
+    tag(ax, 7.0, Y + 1.66, "bypass: r = 0 and every filter tap", fs=6.6)
+    S.box(ax, 10.75, Y - 0.15, 0.45, 1.4, "", fill=S.IO_FILL, edge=S.INK2, lw=0.9, radius=0.03)
+    S.label(ax, 10.975, Y + 0.55, "reg", fs=6.8, rotation=90, color=S.INK2)
+    wire(ax, [(10.48, Y + 0.55), (10.75, Y + 0.55)], lw=0.9, ms=6)
+    S.box(ax, 11.5, Y - 0.25, 2.75, 1.6, "", fill=S.MR_FILL, edge=S.MR_EDGE, lw=1.0, radius=0.05)
+    S.label(ax, 11.65, Y + 1.0, "N · x, N · y", fs=8.0, bold=True, ha="left", color=S.INK)
+    S.label(ax, 11.65, Y + 0.62, "4 shifted copies", fs=6.9, ha="left", color=S.INK2)
+    S.label(ax, 11.65, Y + 0.3, f"N = K_{ni} = {rotators.cordic_k()}", fs=6.9, ha="left", color=S.INK2)
+    S.label(ax, 11.65, Y - 0.0, "or a tap, or 2¹⁴", fs=6.9, ha="left", color=S.INK2)
+    wire(ax, [(11.2, Y + 0.55), (11.5, Y + 0.55)], lw=0.9, ms=6)
+    blk(ax, 14.5, Y + 0.15, 0.75, 0.8, "≫" + str(gg), None, fill=S.IO_FILL, edge=S.INK2, fs=8.0)
+    wire(ax, [(14.25, Y + 0.55), (14.5, Y + 0.55)], lw=0.9, ms=6)
+    S.box(ax, 15.45, Y - 0.15, 0.45, 1.4, "", fill=S.IO_FILL, edge=S.INK2, lw=0.9, radius=0.03)
+    S.label(ax, 15.675, Y + 0.55, "reg", fs=6.8, rotation=90, color=S.INK2)
+    wire(ax, [(15.25, Y + 0.55), (15.45, Y + 0.55)], lw=0.9, ms=6)
+    wire(ax, [(15.9, Y + 0.55), (16.25, Y + 0.55)], lw=0.9, ms=6)
+    S.label(ax, 16.32, Y + 0.55, "p", fs=8.4, bold=True, ha="left", color=S.INK)
+    tag(ax, 11.5, Y - 0.62, f"x / y path W+{4 + gg} bit, {gg} guard bits", fs=6.6, ha="left")
+
+    # ---------------------------------------------------------------- CCSSI
+    Y = 2.35
+    br = [("a_r · u_re", Y + 1.05), ("b_r · u_im", Y + 0.35), ("a_r · u_im", Y - 0.35), ("b_r · u_re", Y - 1.05)]
+    for nm, yy in br:
+        S.box(ax, 4.25, yy - 0.29, 2.6, 0.58, "", fill=S.MR_FILL, edge=S.MR_EDGE, lw=1.0, radius=0.05)
+        S.label(ax, 4.42, yy, nm, fs=8.0, bold=True, ha="left", color=S.INK)
+        S.label(ax, 6.72, yy, "2 terms", fs=6.6, ha="right", color=S.INK2)
+        wire(ax, [(3.55, Y), (3.9, Y), (3.9, yy), (4.25, yy)], lw=0.8, ms=5)
+    tag(ax, 4.25, Y - 1.62, "each branch: ±u≪s₁ ± u≪s₂, shifts from the Gaussian ROM", fs=6.6, ha="left")
+    for yy, s_ in ((Y + 0.7, "∓"), (Y - 0.7, "±")):
+        adder(ax, 7.35, yy, text=s_)
+        wire(ax, [(6.85, yy + 0.35), (7.05, yy + 0.35), (7.2, yy + 0.12)], lw=0.8, ms=5)
+        wire(ax, [(6.85, yy - 0.35), (7.05, yy - 0.35), (7.2, yy - 0.12)], lw=0.8, ms=5)
+        S.box(ax, 7.85, yy - 0.3, 0.45, 0.6, "", fill=S.IO_FILL, edge=S.INK2, lw=0.9, radius=0.03)
+        S.label(ax, 8.075, yy, "reg", fs=6.8, rotation=90, color=S.INK2)
+        wire(ax, [(7.52, yy), (7.85, yy)], lw=0.8, ms=5)
+        S.box(ax, 8.65, yy - 0.3, 2.9, 0.6, "", fill=S.MR_FILL, edge=S.MR_EDGE, lw=1.0, radius=0.05)
+        S.label(ax, 8.8, yy, "N_idx · g: 4 shifted copies", fs=7.0, ha="left", color=S.INK)
+        wire(ax, [(8.3, yy), (8.65, yy)], lw=0.8, ms=5)
+        S.box(ax, 11.85, yy - 0.3, 0.45, 0.6, "", fill=S.IO_FILL, edge=S.INK2, lw=0.9, radius=0.03)
+        S.label(ax, 12.075, yy, "reg", fs=6.8, rotation=90, color=S.INK2)
+        wire(ax, [(11.55, yy), (11.85, yy)], lw=0.8, ms=5)
+        wire(ax, [(12.3, yy), (12.7, yy)], lw=0.9, ms=6)
+    S.label(ax, 12.8, Y + 0.7, "p_re", fs=8.4, bold=True, ha="left", color=S.INK)
+    S.label(ax, 12.8, Y - 0.7, "p_im", fs=8.4, bold=True, ha="left", color=S.INK)
+    S.box(ax, 13.65, Y - 1.55, 2.85, 3.1, "", fill=S.CTL_FILL, edge=S.CTL_EDGE, lw=0.8, radius=0.05)
+    for k, line in enumerate(["Gaussian ROM (r):", "a_r, b_r: 2 terms each,", "shift 0..7", "normaliser ROM (idx):",
+                              "25 constants, 4 terms,", "shift 0..15"]):
+        S.label(ax, 13.8, Y + 1.25 - k * 0.45, line, fs=7.0, ha="left", color=S.INK if k in (0, 3) else S.INK2)
+
+    # ---------------------------------------------------------------- side panels: what each lane costs
+    def side(key_model, key_syn, Y):
+        x0 = 16.85
+        S.box(ax, x0, Y - 1.75, 6.2, 3.5, "", fill="#ffffff", edge="#d6d6d6", lw=0.8, radius=0.06)
+        c = me.get("cost", {}).get(key_model, {})
+        mx = me.get("rotation", {}).get(key_model, {}).get("max")
+        lines = [("worst rotation error", sci(mx) if mx is not None else "—"),
+                 ("FFT SNR, W = 16", f"{fft16[key_model]:.1f} dB" if key_model in fft16 else "—"),
+                 ("multipliers / adders", f"{c.get('multipliers', '—')} / {c.get('adders', '—')}"),
+                 ("stage-1 depth (adders)", str(c.get("depth1", "—")))]
+        ea = me.get("cordic", {}).get("equal_accuracy")
+        if key_model == "cordic" and ea:
+            lines.append(("NI for the worst error of Table 1 / fine", f"{ea['paper']} / {ea['fine']}"))
+        for k_ in key_syn:
+            s_ = syn.get(k_)
+            tagname = {"mult": "DSP", "mult_lut": "LUT mult."}.get(k_, "")
+            if s_:
+                lines.append((f"Yosys W = 16{' (' + tagname + ')' if tagname else ''}",
+                              f"{s_['LUT']} LUT, {s_['FF']} FF, {s_['DSP48E1']} DSP"))
+                lines.append(("  cells on longest path", str(s_["path_cells"])))
+        a_ = [act[k_] for k_ in key_syn if k_ in act]
+        if a_:
+            lines.append(("net toggles per operation" + (" (DSP / LUT)" if len(a_) > 1 else ""),
+                          " / ".join(f"{x['toggles_per_op']:.0f}" for x in a_)))
+        for k_, (lab, val) in enumerate(lines[:9]):
+            S.label(ax, x0 + 0.2, Y + 1.45 - k_ * 0.37, lab, fs=7.0, ha="left", color=S.INK2)
+            S.label(ax, x0 + 6.0, Y + 1.45 - k_ * 0.37, val, fs=7.2, ha="right", color=S.INK, bold=k_ < 2)
+    side("mult", ["mult", "mult_lut"], 10.75)
+    side("cordic", ["cordic"], 6.55)
+    S.box(ax, 16.85, 2.35 - 1.75, 6.2, 3.5, "", fill="#ffffff", edge="#d6d6d6", lw=0.8, radius=0.06)
+    lines = []
+    for m in ("paper", "fine"):
+        mx = me.get("rotation", {}).get(m, {}).get("max")
+        s_ = syn.get(m)
+        lines.append((f"{'Table 1' if m == 'paper' else 'fine'}: worst error / FFT SNR",
+                      (f"{sci(mx)} / {fft16[m]:.1f} dB" if mx is not None and m in fft16 else "—")))
+        if s_:
+            lines.append((f"  Yosys W = 16", f"{s_['LUT']} LUT, {s_['FF']} FF, {s_['DSP48E1']} DSP"))
+            lines.append(("  cells on longest path", str(s_["path_cells"])))
+    c = me.get("cost", {}).get("paper", {})
+    lines.append(("multipliers / adders", f"{c.get('multipliers', '—')} / {c.get('adders', '—')}"))
+    lines.append(("stage-1 depth (adders)", str(c.get("depth1", "—"))))
+    a_ = [act[k_] for k_ in ("paper", "fine") if k_ in act]
+    if a_:
+        lines.append(("net toggles per operation (Table 1 / fine)", " / ".join(f"{x['toggles_per_op']:.0f}" for x in a_)))
+    for k_, (lab, val) in enumerate(lines[:9]):
+        S.label(ax, 17.05, 2.35 + 1.45 - k_ * 0.37, lab, fs=7.0, ha="left", color=S.INK2)
+        S.label(ax, 22.85, 2.35 + 1.45 - k_ * 0.37, val, fs=7.2, ha="right", color=S.INK, bold="worst error" in lab)
     S.save(fig, out)

@@ -7,7 +7,7 @@
 
 Every number on the page comes from ``mbwelch.evidence``: the experiments in results/*.json,
 the records of the flows outside Python (results/verification.json, yosys_xc7.json,
-rtl_activity.json, mutations.json), or the paper (labelled as quoted).  The page embeds the
+rtl_activity.json, mutations.json, lanes.json), or the paper (labelled as quoted).  The page embeds the
 vector files, so a browser can re-run the checks without any other file.
 
 ``--check`` reruns ``python -m mbwelch experiments`` into a temporary directory, builds the
@@ -35,7 +35,7 @@ SRC = ART / "src"
 DATA = ART / "data"
 JS_FILES = ("sha256.js", "model.js", "app.js")
 ABS_TOL, REL_TOL = 2e-3, 1e-5
-CI_RESULTS = ("verification", "yosys_xc7", "rtl_activity", "mutations")
+CI_RESULTS = ("verification", "yosys_xc7", "rtl_activity", "mutations", "lanes")
 
 
 def vector_files() -> dict:

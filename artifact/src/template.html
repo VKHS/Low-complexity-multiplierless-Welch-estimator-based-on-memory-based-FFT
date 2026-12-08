@@ -16,7 +16,8 @@
   <span class="brand">Multiplierless Welch estimator</span>
   <nav class="nav" aria-label="Sections">
     <a href="#claims">Claims</a><a href="#verify">Re-run here</a><a href="#accuracy">Accuracy</a>
-    <a href="#photos">Photos and sizes</a><a href="#arch">Architecture</a><a href="#flows">Verification</a>
+    <a href="#photos">Photos and sizes</a><a href="#arch">Architecture</a><a href="#lanes">Multiplier, CORDIC, CCSSI</a>
+    <a href="#flows">Verification</a>
     <a href="#hardware">FPGA</a><a href="#reproduce">Reproduce</a>
   </nav>
   <button class="btn" id="theme" type="button" aria-label="Colour theme">Theme: auto</button>
@@ -58,6 +59,12 @@
     <h2>Architecture</h2>
     <p class="lede">One CCSSI lane does every multiplication: the twiddles of the memory-based FFT, the half-bin filter of the merge and the frequency-domain window. The phases of a chunk therefore run one after the other.</p>
     <div id="arch-body"></div>
+  </section>
+
+  <section id="lanes">
+    <h2>Ordinary multiplication, CORDIC and CCSSI</h2>
+    <p class="lede">The lane built three ways, with the same ports, the same two-clock latency and the same output scale, in the same estimator: twiddle error, FFT and PSD accuracy, Yosys resources, the longest path and the switching activity. The lane files and the sets that use the multiplier and CORDIC lanes are replayed above by this page’s own model.</p>
+    <div id="lanes-body"></div>
   </section>
 
   <section id="flows">

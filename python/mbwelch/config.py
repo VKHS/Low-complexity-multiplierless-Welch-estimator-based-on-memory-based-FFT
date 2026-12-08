@@ -16,7 +16,9 @@ Run-time parameters (:class:`Config`)
 -------------------------------------
 ``w``       word length W of the data path (8 ... 24): input samples, banks M_1 ... M_5, butterfly,
             FD filter and window outputs are W-bit two's complement; the PSD words are 2W bits
-``mode``    CCSSI constant set, ``"paper"`` (Gaussian integers of Table 1 / Fig. 4) or ``"fine"``
+``mode``    data path of the lane: the CCSSI constant set ``"paper"`` (Gaussian integers of
+            Table 1 / Fig. 4) or ``"fine"``, or one of the comparison lanes ``"mult"`` (ordinary
+            multiplication) and ``"cordic"`` (CORDIC), see ``rotators``
 ``window``  ``"rect"``, ``"hann"``, ``"hamming"`` or ``"blackman"`` (applied in the frequency
             domain, Table 3 and Eq. 10)
 ``log2k``   the PSD is the average of K = 2^log2k segments (Save/Add unit, Eq. 11)
@@ -34,9 +36,10 @@ FD_TAPS = 8
 W_MIN, W_MAX = 8, 24
 LOG2K_MAX = 15
 
-MODES = ("paper", "fine")
+MODES = ("paper", "fine")                     # the two CCSSI constant sets
+METHODS = MODES + ("mult", "cordic")          # every lane: CCSSI (two sets), multiplier, CORDIC
 WINDOWS = ("rect", "hann", "hamming", "blackman")
-MODE_ID = {m: i for i, m in enumerate(MODES)}
+MODE_ID = {m: i for i, m in enumerate(METHODS)}
 WINDOW_ID = {w: i for i, w in enumerate(WINDOWS)}
 
 
@@ -50,8 +53,8 @@ class Config:
     def __post_init__(self):
         if not W_MIN <= self.w <= W_MAX:
             raise ValueError(f"word length must be {W_MIN}..{W_MAX}, got {self.w}")
-        if self.mode not in MODES:
-            raise ValueError(f"mode must be one of {MODES}")
+        if self.mode not in METHODS:
+            raise ValueError(f"mode must be one of {METHODS}")
         if self.window not in WINDOWS:
             raise ValueError(f"window must be one of {WINDOWS}")
         if not 0 <= self.log2k <= LOG2K_MAX:

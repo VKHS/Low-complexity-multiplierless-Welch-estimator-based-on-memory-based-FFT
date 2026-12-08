@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import __version__, ccssi, config, emit, schedule, vectors
+from . import __version__, ccssi, config, emit, rotators, schedule, vectors
 
 PAPER = {
     "title": "Low Complexity Multiplierless Welch Estimator Based on Memory-Based FFT",
@@ -104,6 +104,10 @@ def _constants() -> dict:
         cost = ccssi.set_cost(mode)
         out["sets"][mode] = {"rows": rows, "cost": {k: (_r(v, 7) if isinstance(v, float) else v) for k, v in cost.items()},
                              "scale_table": [v for _, _, v in ccssi.scale_table(mode)]}
+    out["mult"] = {"cb": rotators.CB, "rom": [list(x) for x in rotators.mult_rom()]}
+    out["cordic"] = {"ni": rotators.NI, "guard": rotators.GUARD, "aw": rotators.AW, "theta": list(rotators.cordic_theta()),
+                     "atan": list(rotators.cordic_atan()), "k": rotators.cordic_k(),
+                     "scale_table": list(rotators.cordic_scale_table())}
     return out
 
 
@@ -113,6 +117,7 @@ def collect(root: Path, results: Path | None = None, log=print) -> dict:
     acc, fft, fd, win, avg = (_load(res, n) for n in ("accuracy", "fft", "fd", "windows", "averaging"))
     cc, bud, ph, ld = (_load(res, n) for n in ("ccssi", "budget", "photos", "ladder"))
     ys, act, mut, ver = (_load(res, n) for n in ("yosys_xc7", "rtl_activity", "mutations", "verification"))
+    me, la = _load(res, "methods"), _load(res, "lanes")
     man = json.loads((root / "vectors" / "manifest.json").read_text())
     log("results loaded")
 
@@ -163,6 +168,17 @@ def collect(root: Path, results: Path | None = None, log=print) -> dict:
                                  for b, v in act["blocks"].items()}, "tool": act.get("tool")} if act else None),
         "memory": bud["memory"] if bud else None,
     }
+    if me is not None:
+        ev["methods"] = {"label": me["label"], "cordic": {k: me["cordic"][k] for k in ("ni", "guard", "aw", "k", "gain",
+                                                                                     "equal_accuracy")},
+                         "rotation": {m: {"max": v["max"], "error": v["error"]} for m, v in me["rotation"].items()},
+                         "fft": me["fft"], "psd": [r for r in me["psd"] if r["signal"] in ("ecog_like", "tones")],
+                         "cost": me["cost"], "cordic_sweep": me["cordic_sweep"], "mult_sweep": me["mult_sweep"],
+                         "ccssi_points": me["ccssi_points"], "window": me["window"], "k": me["k"],
+                         "mult_cb": me["mult"]["cb"], "chunks": me["chunks"], "fft_chunks": me["fft_chunks"]}
+    if la is not None:
+        ev["lanes"] = {k: la.get(k) for k in ("lanes", "top", "cordic_sweep", "mult_sweep", "activity", "lane_files",
+                                              "stream_errors", "tools")}
     ev["verification"] = {
         "manifest": {n: {k: e[k] for k in ("w", "mode", "window", "log2k", "n_in", "n_out", "records",
                                             "first_out_clock", "last_out_clock")} for n, e in man["sets"].items()},
@@ -203,9 +219,10 @@ def claims(ev: dict) -> list:
     cons = ev["constants"]["sets"]
     add = lambda basis, text, evidence: c.append({"id": f"C{len(c) + 1}", "basis": basis, "claim": text,  # noqa: E731
                                                   "evidence": evidence})
-    add("built", f"{m['sets']} golden vector sets ({m['psd_words']} PSD words, word lengths 8 to 24, both constant sets, "
-        f"all four windows, K = 1 to 8, complex input, input pauses, two records) and {m['lane_products']} lane products "
-        "come from the bit-accurate Python model; this page replays them with its own model.",
+    add("built", f"{m['sets']} golden vector sets ({m['psd_words']} PSD words, word lengths 8 to 24, every lane: CCSSI with "
+        "both constant sets, ordinary multiplication and CORDIC; all four windows, K = 1 to 8, complex input, input pauses, "
+        f"two records) and {m['lane_products']} lane outputs come from the bit-accurate Python model; this page replays them "
+        "with its own model.",
         "python -m mbwelch vectors; vectors/manifest.json")
     fl = (ev["verification"]["flows"] or {})
     for key, text in (("rtl", "The Verilog RTL reproduces every PSD word, its bin and the clock at which it appears "
@@ -292,6 +309,33 @@ def claims(ev: dict) -> list:
         det = sum(1 for x in mut["mutants"] if x["expected"] == "fail" and x["as_expected"])
         add("ci", f"Fault injection: {det} of {nf} RTL mutants fail the vectors; one equivalent mutant (another bijective "
             "bank address map) passes, as it must.", "scripts/mutation_test.py; results/mutations.json")
+    me = ev.get("methods")
+    if me:
+        e, ni = {k: v["max"] for k, v in me["rotation"].items()}, me["cordic"]["ni"]
+        f16 = {r["method"]: r["snr"] for r in me["fft"] if r["w"] == 16}
+        ex16 = [r["sqnr_exact"] for r in me["psd"] if r["signal"] == "ecog_like" and r["w"] == 16]
+        add("built", f"The lane is also built with ordinary multiplication (four multipliers, 16-bit coefficients) and with a "
+            f"CORDIC ({ni} micro-rotations, {me['cordic']['guard']} guard bits), with the same ports and latency: the worst "
+            f"twiddle error is {e['paper']:.1e} (CCSSI, Table 1), {e['fine']:.1e} (CCSSI, fine), {e['cordic']:.1e} (CORDIC) "
+            f"and {e['mult']:.1e} (multiplier); the FFT SNR at W = 16 is {f16['paper']:.1f}, {f16['fine']:.1f}, "
+            f"{f16['cordic']:.1f} and {f16['mult']:.1f} dB.", "python/mbwelch/rotators.py; results/methods.json")
+        add("built", f"A CORDIC needs {me['cordic']['equal_accuracy']['paper']} micro-rotations to match the twiddle accuracy "
+            f"of Table 1 and {me['cordic']['equal_accuracy']['fine']} to match the fine constants; against exact Welch every "
+            f"lane gives the same PSD SQNR (ECoG-like, W = 16: {min(ex16):.1f} to {max(ex16):.1f} dB), set by the merge.",
+            "python/mbwelch/rotators.py (equal_accuracy_iterations); results/methods.json")
+    la = ev.get("lanes")
+    if la and la.get("lanes"):
+        l16 = {x["variant"]: x for x in la["lanes"] if x["w"] == 16}
+        add("ci", f"Yosys, the lane alone at W = 16: CCSSI {l16['paper']['LUT']} LUT (Table 1) / {l16['fine']['LUT']} (fine), "
+            f"CORDIC {l16['cordic']['LUT']}, LUT multipliers {l16['mult_lut']['LUT']}, DSP multipliers {l16['mult']['LUT']} LUT "
+            f"+ {l16['mult']['DSP48E1']} DSP48E1; longest register-to-register path {l16['fine']['path_cells']} cells (CCSSI), "
+            f"{l16['cordic']['path_cells']} (CORDIC), {l16['mult_lut']['path_cells']} (LUT multipliers).",
+            "scripts/compare_lanes.py; results/lanes.json")
+        if la.get("activity"):
+            a = {x["variant"]: x["toggles_per_op"] for x in la["activity"]["rows"]}
+            add("ci", f"Net toggles per lane operation of an estimator run (mapped netlists, zero delay): CCSSI {a['paper']:.0f} "
+                f"/ {a['fine']:.0f}, CORDIC {a['cordic']:.0f}, LUT multipliers {a['mult_lut']:.0f}, DSP multipliers "
+                f"{a['mult']:.0f} (outside the DSP slices).", "scripts/compare_lanes.py --activity; results/lanes.json")
     t5 = next(r for r in PAPER["table5"] if r[0] == "Proposed Welch estimator")
     add("paper", f"Table 5 of the paper (Artix-7, Vivado): {t5[1]} DSP, {t5[2]} LUT, {t5[3]} FF, {t5[4]} Msps, {t5[5]} mW.",
         "the paper, Table 5")

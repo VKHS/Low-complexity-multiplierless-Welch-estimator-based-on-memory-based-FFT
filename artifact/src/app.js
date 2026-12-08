@@ -359,6 +359,9 @@ async function runLive(progress) {
     cons.push({ what: `rotation errors, ${MODE_NAME[m]}`, ok: worst < 1e-6, detail: `largest difference ${sci(worst)}` });
   }
   cons.push({ what: 'FD taps c₀..c₃', ok: CP.fd.every((v, i) => v === ec.fd_c[i]) });
+  if (ec.mult) cons.push({ what: 'multiplier lane: cos, sin(rπ/32) coefficients and taps', ok: CP.coef.every(([c, s], i) => c === ec.mult.rom[i][0] && s === ec.mult.rom[i][1]) });
+  if (ec.cordic) cons.push({ what: `CORDIC lane: angles, arctangents, gain K = ${CP.cordic.k}`, ok: CP.cordic.theta.every((v, i) => v === ec.cordic.theta[i]) &&
+    CP.cordic.atan.every((v, i) => v === ec.cordic.atan[i]) && CP.cordic.k === ec.cordic.k && CP.cordic.ni === ec.cordic.ni && CP.cordic.g === ec.cordic.guard });
   cons.push({ what: 'window taps h₀, h₁, h₂ of the four windows', ok: Model.WINDOWS.every((w) => CP.win[w].every((v, i) => v === ec.win_h[w][i])) });
   LIVE.consts = cons;
   progress('lane products');
@@ -623,6 +626,73 @@ function renderArchitecture() {
         ...Object.keys(ec.win_h).map((w) => [`${WIN_NAME[w]} h₀, h₁, h₂`, ec.win_h[w].map(mn).join(', '), ec.win_real[w].map((v) => fxm(v, 2)).join(', ')])] }, 'compact') }));
 }
 
+/* ---- ordinary multiplication, CORDIC and CCSSI ------------------------------------------- */
+function renderLanes() {
+  const body = $('lanes-body');
+  const M = EV.methods, L = EV.lanes || {};
+  if (!M) { body.append(h('p', { class: 'muted', text: 'results/methods.json is not part of this build.' })); return; }
+  const ni = M.cordic.ni;
+  const NAME = { paper: 'CCSSI, Table 1', fine: 'CCSSI, fine', cordic: `CORDIC, NI = ${ni}`, mult: 'multiplier, DSP48E1', mult_lut: 'multiplier, LUTs' };
+  const CLS = { paper: '1', fine: '2', cordic: '3', mult: '4' };
+  const order = ['paper', 'fine', 'cordic', 'mult'];
+  const SER = { paper: 'CCSSI, Table 1', fine: 'CCSSI, fine', cordic: `CORDIC, NI = ${ni}`, mult: 'multiplier' };
+  const by = (arr, key) => Object.fromEntries((arr || []).map((x) => [x[key], x]));
+  const l16 = by((L.lanes || []).filter((x) => x.w === 16), 'variant');
+  const t16 = by((L.top || []).filter((x) => x.w === 16), 'variant');
+  const act = by(L.activity ? L.activity.rows : [], 'variant');
+  const psd = (m, w, key) => { const r = M.psd.find((x) => x.signal === 'ecog_like' && x.method === m && x.w === w); return r ? r[key] : null; };
+  const dash = (v, f) => (v == null ? '–' : f(v));
+  // the lanes side by side
+  const rows = ['paper', 'fine', 'cordic', 'mult_lut', 'mult'].map((v) => {
+    const m = v === 'mult_lut' ? 'mult' : v, s = l16[v] || {}, t = t16[v] || {};
+    return [NAME[v], sci(M.rotation[m].max), fx(M.fft.find((r) => r.method === m && r.w === 16).snr, 1),
+      dash(psd(m, 16, 'sqnr_float'), (x) => fx(x, 1)), dash(psd(m, 16, 'sqnr_exact'), (x) => fx(x, 1)),
+      dash(s.LUT, int), dash(s.FF, int), dash(s.DSP48E1, String), dash(s.path_cells, String),
+      dash(t.LUT, int), dash(act[v] && act[v].toggles_per_op, (x) => int(Math.round(x)))];
+  });
+  const tabCard = card({ title: 'The lanes side by side, W = 16',
+    sub: `Python models (results/methods.json); Yosys synth_xilinx and Icarus Verilog (results/lanes.json${L.tools && L.tools.yosys ? ', ' + L.tools.yosys : ''})`,
+    extra: tableEl({ head: ['lane', 'worst twiddle error', 'FFT SNR (dB)', 'PSD vs float (dB)', 'PSD vs exact (dB)', 'LUT', 'FF', 'DSP',
+      'path cells', 'estimator LUT', 'toggles / op'], num: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], rows }),
+    note: `FFT: ${M.fft_chunks} random chunks. PSD: ECoG-like, Hann, K = ${M.k}, ${M.chunks} chunks. LUT, FF, DSP and path cells: the lane alone; ` +
+      `estimator LUT: mbw_top with that lane. A CORDIC needs ${M.cordic.equal_accuracy.paper} micro-rotations for the worst error of Table 1 and ` +
+      `${M.cordic.equal_accuracy.fine} for that of the fine constants. Path cells: LUT, CARRY4 and MUXF cells between registers (Yosys ltp). ` +
+      'Toggles: net toggles per lane operation in a zero-delay simulation of the mapped netlist (no glitches, nothing inside DSP slices). Yosys counts are technology mapping, not Vivado.' });
+  // FFT and PSD against W
+  const ws = [...new Set(M.fft.map((r) => r.w))].sort((a, b) => a - b);
+  const fser = order.map((m) => ({ name: SER[m], cls: `c${CLS[m]}`, values: ws.map((w) => M.fft.find((r) => r.method === m && r.w === w).snr) }));
+  const fftCard = card({ title: 'The 64-point FFT with each lane', sub: 'SNR against FFT(x)/64: the twiddle error of each lane sets its plateau',
+    legend: order.map((m) => legendKey(CLS[m], SER[m])),
+    fig: figure(lineChart({ xs: ws, series: fser, y: { min: 0, max: 100, fmt: String }, xTitle: 'W', yTitle: 'SNR (dB)', valFmt: (v) => `${fx(v, 1)} dB` })),
+    table: { head: ['W', ...fser.map((x) => x.name)], num: [0, 1, 2, 3, 4], rows: ws.map((w, i) => [w, ...fser.map((x) => fx(x.values[i], 1))]) } });
+  const pser = [];
+  for (const m of order) {
+    pser.push({ name: `${SER[m]}, vs float`, cls: `c${CLS[m]}`, values: ws.map((w) => psd(m, w, 'sqnr_float')) });
+    pser.push({ name: `${SER[m]}, vs exact`, cls: `c${CLS[m]}`, dash: true, values: ws.map((w) => psd(m, w, 'sqnr_exact')) });
+  }
+  const psdCard = card({ title: 'The whole estimator with each lane', sub: 'PSD SQNR of the ECoG-like record against the float model (solid) and against exact Welch (dashed): the merge sets the second',
+    legend: order.map((m) => legendKey(CLS[m], SER[m])),
+    fig: figure(lineChart({ xs: ws, series: pser, y: { min: 20, max: 100, fmt: String }, xTitle: 'W', yTitle: 'SQNR (dB)', valFmt: (v) => `${fx(v, 1)} dB` })),
+    table: { head: ['W', ...pser.map((x) => x.name)], num: [0, 1, 2, 3, 4, 5, 6, 7, 8], rows: ws.map((w, i) => [w, ...pser.map((x) => fx(x.values[i], 1))]) } });
+  // design spaces
+  const csw = by(L.cordic_sweep, 'NI');
+  const nis = Object.keys(csw).length ? Object.keys(csw).map(Number).sort((a, b) => a - b) : M.cordic_sweep.map((x) => x.ni);
+  const cm = by(M.cordic_sweep, 'ni');
+  const dsCard = card({ title: 'CORDIC: micro-rotations', sub: 'Worst twiddle error, FFT SNR at W = 16 (100 random chunks), LUTs and path cells of the lane at W = 16',
+    extra: tableEl({ head: ['micro-rotations', 'worst error', 'FFT SNR (dB)', 'LUT', 'path cells'], num: [0, 1, 2, 3, 4],
+      rows: nis.map((n) => [n, sci(cm[n].max_error), fx(cm[n].fft_snr_w16, 1), dash(csw[n] && csw[n].LUT, int), dash(csw[n] && csw[n].path_cells, String)]) }) });
+  const msw = by(L.mult_sweep, 'cb');
+  if (l16.mult_lut) msw[M.mult_cb] = msw[M.mult_cb] || l16.mult_lut;
+  const cbs = Object.keys(msw).length ? Object.keys(msw).map(Number).sort((a, b) => a - b) : M.mult_sweep.map((x) => x.cb);
+  const mm = by(M.mult_sweep, 'cb');
+  const msCard = card({ title: 'Multiplier in LUTs: coefficient bits', sub: `Yosys synth_xilinx -nodsp at W = 16; ${M.mult_cb} bits is the multiplier lane of the estimator`,
+    extra: tableEl({ head: ['coefficient bits', 'worst error', 'FFT SNR (dB)', 'LUT', 'path cells'], num: [0, 1, 2, 3, 4],
+      rows: cbs.map((b) => [b, sci(mm[b].max_error), fx(mm[b].fft_snr_w16, 1), dash(msw[b] && msw[b].LUT, int), dash(msw[b] && msw[b].path_cells, String)]) }),
+    note: `On the same chunks the CCSSI lane gives ${fx(M.ccssi_points.paper.fft_snr_w16, 1)} dB (Table 1, ${dash(l16.paper && l16.paper.LUT, int)} LUT) and ` +
+      `${fx(M.ccssi_points.fine.fft_snr_w16, 1)} dB (fine, ${dash(l16.fine && l16.fine.LUT, int)} LUT).` });
+  body.append(tabCard, h('div', { class: 'grid2' }, fftCard, psdCard), h('div', { class: 'grid2' }, dsCard, msCard));
+}
+
 /* ---- verification beyond the page --------------------------------------------------------- */
 function renderFlows() {
   const body = $('flows-body');
@@ -684,6 +754,7 @@ function renderReproduce() {
     ['MATLAB / Octave', "octave --no-gui --eval \"addpath('matlab'); run_tests\""],
     ['fault injection', 'python3 scripts/mutation_test.py'],
     ['Yosys synthesis', 'python3 scripts/yosys_synth.py'],
+    ['ordinary multiplication, CORDIC and CCSSI compared', 'python3 scripts/compare_lanes.py --synth --activity --full'],
     ['figures', 'python3 scripts/make_figures.py'],
     ['this page', 'python3 scripts/make_artifact.py'],
     ['this page’s checks under Node', 'node artifact/tests/selfcheck.js'],
@@ -734,6 +805,7 @@ const verify = renderVerify();
 renderAccuracy();
 renderPhotos();
 renderArchitecture();
+renderLanes();
 renderFlows();
 renderHardware();
 renderReproduce();

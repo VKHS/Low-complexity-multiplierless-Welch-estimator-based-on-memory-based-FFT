@@ -1,6 +1,7 @@
 function ok = run_tests(vecdir)
 % RUN_TESTS  The MATLAB model against the golden vectors (vectors/manifest.json):
-%   every CCSSI lane constant (lane_<mode>.txt) and every PSD word of every set.
+%   every lane output (lane_<mode>.txt: CCSSI paper / fine, multiplier, CORDIC) and every PSD
+%   word of every set.
 %   Works in MATLAB and in GNU Octave:  octave --no-gui --eval "addpath('matlab'); run_tests"
 if nargin < 1
     here = fileparts(mfilename('fullpath'));
@@ -8,8 +9,8 @@ if nargin < 1
 end
 man = jsondecode(fileread(fullfile(vecdir, 'manifest.json')));
 ok = true;
-modes = {'paper', 'fine'};
-for m = 1:2
+modes = {'paper', 'fine', 'mult', 'cordic'};
+for m = 1:numel(modes)
     c = mbw_consts(modes{m});
     L = load(fullfile(vecdir, ['lane_' modes{m} '.txt']));
     bad = 0;
@@ -18,7 +19,7 @@ for m = 1:2
         [pr, pi_] = mbw_lane(L(i, 1), L(i, 2), L(i, 3), L(i, 4), s, L(i, 6), c);
         bad = bad + (pr ~= L(i, 7)) + (pi_ ~= L(i, 8));
     end
-    report(['lane_' modes{m}], bad == 0, sprintf('%d lane products exact', size(L, 1)), bad);
+    report(['lane_' modes{m}], bad == 0, sprintf('%d lane outputs exact', size(L, 1)), bad);
     ok = ok && bad == 0;
 end
 names = fieldnames(man.sets);

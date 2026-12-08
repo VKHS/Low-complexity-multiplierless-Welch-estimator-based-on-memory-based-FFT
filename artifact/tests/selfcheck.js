@@ -72,8 +72,15 @@ check('constants', () => {
     C.scale[m].forEach((v, i) => { if (v !== ec.sets[m].scale_table[i]) bad.push(`scale ${i} ${m}`); });
   }
   C.fd.forEach((v, i) => { if (v !== ec.fd_c[i]) bad.push(`c${i}`); });
+  if (ec.mult) C.coef.forEach(([c, s], i) => { if (c !== ec.mult.rom[i][0] || s !== ec.mult.rom[i][1]) bad.push(`mult rom ${i}`); });
+  if (ec.cordic) {
+    C.cordic.theta.forEach((v, i) => { if (v !== ec.cordic.theta[i]) bad.push(`cordic theta ${i}`); });
+    C.cordic.atan.forEach((v, i) => { if (v !== ec.cordic.atan[i]) bad.push(`cordic atan ${i}`); });
+    if (C.cordic.k !== ec.cordic.k || C.cordic.ni !== ec.cordic.ni || C.cordic.g !== ec.cordic.guard) bad.push('cordic K / NI / guard');
+    C.scale.cordic.forEach((v, i) => { if (v !== ec.cordic.scale_table[i]) bad.push(`cordic scale ${i}`); });
+  }
   for (const w of Model.WINDOWS) C.win[w].forEach((v, i) => { if (v !== ec.win_h[w][i]) bad.push(`${w} h${i}`); });
-  return { ok: bad.length === 0, detail: bad.length ? `differ: ${bad.join(', ')}` : 'normalisers, Gaussian integers, FD and window taps equal the build record' };
+  return { ok: bad.length === 0, detail: bad.length ? `differ: ${bad.join(', ')}` : 'normalisers, Gaussian integers, FD and window taps, multiplier coefficients and CORDIC tables equal the build record' };
 });
 for (const m of Object.keys(manifest.lanes)) {
   check(`lane_${m}`, () => {

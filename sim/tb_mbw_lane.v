@@ -1,11 +1,13 @@
 // ============================================================================
-// tb_mbw_lane -- every constant of the CCSSI lane against its exact product.
+// tb_mbw_lane -- every constant of a lane against the output of the Python model.
 //
-//   iverilog -g2005 -I rtl -P tb_mbw_lane.MODE=0 -o tbl sim/tb_mbw_lane.v rtl/mbw_lane.v
+//   iverilog -g2005 -I rtl -P tb_mbw_lane.MODE=0 -o tbl sim/tb_mbw_lane.v \
+//            rtl/mbw_lane.v rtl/mbw_lane_mult.v rtl/mbw_lane_cordic.v
 //   vvp tbl +VEC=vectors/lane_paper.txt
 //
+// MODE 0 / 1: CCSSI lane (paper / fine constants), 2: multiplier lane, 3: CORDIC lane.
 // Lines: vr vi q r s idx pr pi.  W = 24 (the widest data path): inputs are 26-bit
-// extremes and random words; the products are compared after the two lane stages.
+// extremes and random words; the outputs are compared after the two lane stages.
 // ============================================================================
 `timescale 1ns / 1ps
 
@@ -24,8 +26,18 @@ module tb_mbw_lane;
     reg  [4:0] idx;
     wire signed [PW-1:0] pr, pi;
 
-    mbw_lane #(.W(W), .MODE(MODE)) dut (.clk(clk), .en1(1'b1), .en2(1'b1), .vr(vr), .vi(vi), .q(q), .r(r), .s(s), .idx(idx),
-                                         .pr(pr), .pi(pi));
+    generate
+        if (MODE == 2) begin : g_dut
+            mbw_lane_mult #(.W(W)) dut (.clk(clk), .en1(1'b1), .en2(1'b1), .vr(vr), .vi(vi), .q(q), .r(r), .s(s),
+                                        .idx(idx), .pr(pr), .pi(pi));
+        end else if (MODE == 3) begin : g_dut
+            mbw_lane_cordic #(.W(W)) dut (.clk(clk), .en1(1'b1), .en2(1'b1), .vr(vr), .vi(vi), .q(q), .r(r), .s(s),
+                                          .idx(idx), .pr(pr), .pi(pi));
+        end else begin : g_dut
+            mbw_lane #(.W(W), .MODE(MODE)) dut (.clk(clk), .en1(1'b1), .en2(1'b1), .vr(vr), .vi(vi), .q(q), .r(r), .s(s),
+                                                 .idx(idx), .pr(pr), .pi(pi));
+        end
+    endgenerate
 
     reg [1023:0] vec;
     integer fd, rc, n, nerr;
@@ -52,8 +64,8 @@ module tb_mbw_lane;
             end
         end
         $fclose(fd);
-        if (nerr == 0 && n > 0) $display("PASS %0s: %0d lane products exact", vec, n);
-        else $display("FAIL %0s: %0d of %0d lane products wrong", vec, nerr, n);
+        if (nerr == 0 && n > 0) $display("PASS %0s: %0d lane outputs exact", vec, n);
+        else $display("FAIL %0s: %0d of %0d lane outputs wrong", vec, nerr, n);
         $finish;
     end
 endmodule

@@ -22,8 +22,10 @@
 //                    bin k leaves on out_* at WIN clock 12 + c + c k
 //
 // The first chunk of a record (in_first) only fills M_5 (LOAD, FFT, M1).
-// Parameters: W = data word length (8..24), MODE = CCSSI constant set
-// (0 = paper, Table 1 / Fig. 4; 1 = fine, repository), LP = 1 for the low-power
+// Parameters: W = data word length (8..24), MODE = lane: CCSSI constant set
+// (0 = paper, Table 1 / Fig. 4; 1 = fine, repository) or a comparison lane with the
+// same ports and latency (2 = ordinary multiplication, mbw_lane_mult; 3 = CORDIC,
+// mbw_lane_cordic), LP = 1 for the low-power
 // measures (memory read enables, clock enables of the lane, operand isolation of
 // an idle lane); LP = 0 gives the same results with free-running registers.
 // ============================================================================
@@ -229,9 +231,22 @@ module mbw_top #(
     reg                  ln_s;
     reg  [4:0]           ln_ix;
     wire signed [PW-1:0] ln_pr, ln_pi;
-    mbw_lane #(.W(W), .MODE(MODE)) u_lane (
-        .clk(clk), .en1(lt_v0 || LP == 0), .en2(lt_v1 || LP == 0), .vr(ln_vr), .vi(ln_vi), .q(ln_q), .r(ln_r), .s(ln_s),
-        .idx(ln_ix), .pr(ln_pr), .pi(ln_pi));
+    // the processing element: the CCSSI lane, or a comparison lane with the same ports and latency
+    generate
+        if (MODE == 2) begin : g_lane
+            mbw_lane_mult #(.W(W)) u_lane (
+                .clk(clk), .en1(lt_v0 || LP == 0), .en2(lt_v1 || LP == 0), .vr(ln_vr), .vi(ln_vi), .q(ln_q), .r(ln_r),
+                .s(ln_s), .idx(ln_ix), .pr(ln_pr), .pi(ln_pi));
+        end else if (MODE == 3) begin : g_lane
+            mbw_lane_cordic #(.W(W)) u_lane (
+                .clk(clk), .en1(lt_v0 || LP == 0), .en2(lt_v1 || LP == 0), .vr(ln_vr), .vi(ln_vi), .q(ln_q), .r(ln_r),
+                .s(ln_s), .idx(ln_ix), .pr(ln_pr), .pi(ln_pi));
+        end else begin : g_lane
+            mbw_lane #(.W(W), .MODE(MODE)) u_lane (
+                .clk(clk), .en1(lt_v0 || LP == 0), .en2(lt_v1 || LP == 0), .vr(ln_vr), .vi(ln_vi), .q(ln_q), .r(ln_r),
+                .s(ln_s), .idx(ln_ix), .pr(ln_pr), .pi(ln_pi));
+        end
+    endgenerate
     // lane tags: what enters the lane this clock, and what leaves it two clocks later
     reg        lt_v0, lt_v1, lt_v2;
     reg [1:0]  lt_k0, lt_k1, lt_k2;             // K_FFT / K_FD / K_WIN

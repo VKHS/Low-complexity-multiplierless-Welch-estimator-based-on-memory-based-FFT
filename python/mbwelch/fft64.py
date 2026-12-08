@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import ccssi, config
+from . import config, rotators
 from .fixedpoint import as_i64, rnd, sat, vn_half
 
 N = config.N
@@ -102,9 +102,10 @@ def radix22(a0, a1, a2, a3):
     return y0, y1, y2, y3
 
 
-def rotate(y, e, mode: str, w: int, stats=None):
-    """Twiddle a butterfly output: round the exact CCSSI product by E bits and saturate."""
-    pr, pi = ccssi.twiddle(y[0], y[1], e, mode)
+def rotate(y, e, mode, w: int, stats=None):
+    """Twiddle a butterfly output: round the lane output (CCSSI, or a comparison lane) by E bits
+    and saturate.  ``mode`` is a lane name or a callable (vr, vi, e) -> exact lane output."""
+    pr, pi = mode(y[0], y[1], e) if callable(mode) else rotators.twiddle(y[0], y[1], e, mode)
     zr, zi = rnd(pr, config.E), rnd(pi, config.E)
     if stats is not None:
         stats["sat_rot"] = stats.get("sat_rot", 0) + int(np.count_nonzero(zr != sat(zr, w))) + \

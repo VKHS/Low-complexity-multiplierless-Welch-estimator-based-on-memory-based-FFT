@@ -2,7 +2,7 @@
 // mbw_top.cpp -- Vitis HLS kernel: one chunk per call (see mbw_hls.h)
 //
 //   LOAD -> FFT (three radix-4 passes over four banks, radix-2^2 butterfly with
-//   safe scaling, twiddles through the CCSSI lane) -> M1 (E, D, M_5) -> FD filter
+//   safe scaling, twiddles through the lane) -> M1 (E, D, M_5) -> FD filter
 //   (folded, through the lane) -> window filter (through the lane) -> square unit
 //   (shift-and-add) -> Save/Add unit -> 128 PSD words after K segments.
 //
@@ -21,10 +21,16 @@ const int E = MBW_E;
 #define MBW_TA MBW_A_PAPER
 #define MBW_TB MBW_B_PAPER
 #define MBW_TNN MBW_N_PAPER
-#else
+#elif MBW_MODE == 1
 #define MBW_TA MBW_A_FINE
 #define MBW_TB MBW_B_FINE
 #define MBW_TNN MBW_N_FINE
+#endif
+#ifndef MBW_NI
+#define MBW_NI 10                     // CORDIC lane: micro-rotations (rtl/mbw_lane_cordic.v NI)
+#endif
+#ifndef MBW_GUARD
+#define MBW_GUARD 4                   // CORDIC lane: guard bits (rtl/mbw_lane_cordic.v GG)
 #endif
 
 // ---------------------------------------------------------------- integer helpers
@@ -59,17 +65,55 @@ inline wide_t square(wide_t a) {
     return acc;
 }
 
-// ---------------------------------------------------------------- the CCSSI lane
-// exact ((-j)^q (a_r + j s b_r) v) N_idx ; s = 1: +angle, s = 0: -angle
-void lane(wide_t vr, wide_t vi, int q, int r, int s, int idx, wide_t& pr, wide_t& pi) {
-#pragma HLS INLINE off
-    wide_t ur, ui;
+// ---------------------------------------------------------------- the lane
+// MBW_MODE 0 / 1: the CCSSI lane, exact ((-j)^q (a_r + j s b_r) v) N_idx
+// MBW_MODE 2:     ordinary multiplication, exact ((-j)^q v) (C_idx + j s S_idx)
+// MBW_MODE 3:     CORDIC: MBW_NI micro-rotations of (u << MBW_GUARD), then the four-term
+//                 normaliser (K_NI, 2^14 or a tap) and >> MBW_GUARD
+// s = 1: +angle, s = 0: -angle
+inline void trivial(wide_t vr, wide_t vi, int q, wide_t& ur, wide_t& ui) {
     switch (q & 3) {
         case 0:  ur = vr;  ui = vi;  break;
         case 1:  ur = vi;  ui = -vr; break;
         case 2:  ur = -vr; ui = -vi; break;
         default: ur = -vi; ui = vr;  break;
     }
+}
+
+#if MBW_MODE == 2
+void lane(wide_t vr, wide_t vi, int q, int r, int s, int idx, wide_t& pr, wide_t& pi) {
+#pragma HLS INLINE off
+    (void)r;                                                    // the coefficient follows idx
+    wide_t ur, ui;
+    trivial(vr, vi, q, ur, ui);
+    const wide_t c = MBW_CROM[idx][0], sv = s ? (wide_t)MBW_CROM[idx][1] : -(wide_t)MBW_CROM[idx][1];
+    pr = ur * c - sv * ui;
+    pi = ui * c + sv * ur;
+}
+#elif MBW_MODE == 3
+void lane(wide_t vr, wide_t vi, int q, int r, int s, int idx, wide_t& pr, wide_t& pi) {
+#pragma HLS INLINE off
+    wide_t ur, ui;
+    trivial(vr, vi, q, ur, ui);
+    wide_t x = shl(ur, MBW_GUARD), y = shl(ui, MBW_GUARD);
+    if (r != 0) {
+        wide_t z = s ? (wide_t)MBW_THETA[r] : -(wide_t)MBW_THETA[r];
+        for (int i = 0; i < MBW_NI; ++i) {
+#pragma HLS UNROLL
+            const wide_t xs = x >> i, ys = y >> i;
+            if (z >= 0) { x -= ys; y += xs; z -= MBW_ATAN[i]; }
+            else        { x += ys; y -= xs; z += MBW_ATAN[i]; }
+        }
+    }
+    const mbw_term* t = (idx >= 1 && idx <= 8) ? MBW_KTERMS[MBW_NI] : MBW_N_PAPER[idx];
+    pr = shift_add<MBW_TN>(x, t) >> MBW_GUARD;
+    pi = shift_add<MBW_TN>(y, t) >> MBW_GUARD;
+}
+#else
+void lane(wide_t vr, wide_t vi, int q, int r, int s, int idx, wide_t& pr, wide_t& pi) {
+#pragma HLS INLINE off
+    wide_t ur, ui;
+    trivial(vr, vi, q, ur, ui);
     const wide_t aur = shift_add<MBW_TG>(ur, MBW_TA[r]), aui = shift_add<MBW_TG>(ui, MBW_TA[r]);
     const wide_t bur = shift_add<MBW_TG>(ur, MBW_TB[r]), bui = shift_add<MBW_TG>(ui, MBW_TB[r]);
     const wide_t gr = s ? aur - bui : aur + bui;
@@ -77,6 +121,7 @@ void lane(wide_t vr, wide_t vi, int q, int r, int s, int idx, wide_t& pr, wide_t
     pr = shift_add<MBW_TN>(gr, MBW_TNN[idx]);
     pi = shift_add<MBW_TN>(gi, MBW_TNN[idx]);
 }
+#endif
 
 // W64^e = (-j)^q * rotation (r, s)
 inline void twctl(int e, int& q, int& r, int& s) {

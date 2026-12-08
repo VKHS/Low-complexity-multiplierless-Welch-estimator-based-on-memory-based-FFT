@@ -305,18 +305,18 @@ First chunk of a record: 257 clocks. Samples per clock: 0.0806 (Hann), 0.06941 (
 
 `synth_xilinx -family xc7 -top mbw_top`, Yosys 0.33 (git sha1 2584903a060). Yosys cell counts, not Vivado results.
 
-| W | constants | LUT | of which the lane | FF | CARRY4 | MUXF7 | LUTRAM cells | RAMB18E1 | DSP48E1 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 8 | paper | 3,314 | 1,543 | 1,153 | 318 | 599 | 48 | 0 | 0 |
-| 8 | fine | 3,637 | 1,866 | 1,158 | 330 | 695 | 48 | 0 | 0 |
-| 10 | paper | 3,785 | 1,693 | 1,337 | 345 | 709 | 58 | 0 | 0 |
-| 10 | fine | 4,127 | 2,036 | 1,342 | 345 | 828 | 58 | 0 | 0 |
-| 12 | paper | 4,217 | 1,819 | 1,473 | 402 | 805 | 32 | 2 | 0 |
-| 12 | fine | 4,541 | 2,140 | 1,478 | 414 | 897 | 32 | 2 | 0 |
-| 16 | paper | 4,948 | 2,089 | 1,825 | 480 | 770 | 46 | 2 | 0 |
-| 16 | fine | 5,477 | 2,584 | 1,830 | 492 | 897 | 46 | 2 | 0 |
-| 24 | paper | 6,393 | 2,619 | 2,529 | 654 | 748 | 64 | 0 | 0 |
-| 24 | fine | 7,074 | 3,302 | 2,534 | 666 | 954 | 64 | 0 | 0 |
+| W | constants | LUT | of which the lane | FF | CARRY4 | MUXF7 | LUTRAM cells | RAMB18E1 | RAMB36E1 | DSP48E1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | paper | 3,313 | 1,543 | 1,153 | 318 | 601 | 48 | 0 | 0 | 0 |
+| 8 | fine | 3,637 | 1,866 | 1,158 | 330 | 687 | 48 | 0 | 0 | 0 |
+| 10 | paper | 3,782 | 1,693 | 1,337 | 345 | 740 | 58 | 0 | 0 | 0 |
+| 10 | fine | 4,066 | 1,974 | 1,342 | 345 | 779 | 58 | 0 | 0 | 0 |
+| 12 | paper | 4,220 | 1,819 | 1,473 | 402 | 803 | 32 | 2 | 0 | 0 |
+| 12 | fine | 4,539 | 2,140 | 1,478 | 414 | 868 | 32 | 2 | 0 | 0 |
+| 16 | paper | 4,968 | 2,089 | 1,825 | 480 | 764 | 46 | 2 | 0 | 0 |
+| 16 | fine | 5,365 | 2,450 | 1,830 | 492 | 813 | 46 | 2 | 0 | 0 |
+| 24 | paper | 6,393 | 2,619 | 2,529 | 654 | 748 | 64 | 0 | 2 | 0 |
+| 24 | fine | 6,844 | 3,072 | 2,534 | 666 | 800 | 64 | 0 | 2 | 0 |
 
 Table 5 of the paper (*quoted*, Artix-7) and this repository's RTL:
 
@@ -356,12 +356,12 @@ w16_paper_hann_k4, 14 chunks; bit changes of the listed registers and memory por
 `python3 scripts/verify_all.py` (tools: python 3.13.18, iverilog Icarus Verilog version 12.0 (stable) (), verilator Verilator 5.020 2024-01-01 rev (Debian 5.020-1), g++ g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, octave GNU Octave, version 8.4.0, node v22.23.5)
 
 * **python**: pass, 2 of 2 checks
-* **rtl**: pass, 13 of 13 checks
-* **lp0**: pass, 13 of 13 checks
-* **lint**: pass, 6 of 6 checks
-* **hls**: pass, 11 of 11 checks
-* **octave**: pass, 13 of 13 checks
-* **js**: pass, 29 of 29 checks
+* **rtl**: pass, 19 of 19 checks
+* **lp0**: pass, 19 of 19 checks
+* **lint**: pass, 12 of 12 checks
+* **hls**: pass, 15 of 15 checks
+* **octave**: pass, 19 of 19 checks
+* **js**: pass, 35 of 35 checks
 
 Fault injection into `rtl/mbw_top.v` (`python3 scripts/mutation_test.py`): PSD words that differ per set (*pass* = the mutant is not seen by that set).
 
@@ -383,3 +383,161 @@ Fault injection into `rtl/mbw_top.v` (`python3 scripts/mutation_test.py`): PSD w
 | M_5 never updated | fail | 384 | 383 | 512 | 428 |
 | FD phase one clock longer (values unchanged, every output one clock late) | fail | 384 clock | 384 clock | 512 clock | 512 clock |
 | bank address map transposed (still a bijection: equivalent) | pass | pass | pass | pass | pass |
+
+## 13. Ordinary multiplication, CORDIC and CCSSI
+
+The same estimator with four lanes of the same ports, latency and output scale (`rtl/mbw_lane.v` with the paper's or the fine constants, `rtl/mbw_lane_mult.v`, `rtl/mbw_lane_cordic.v` with 10 micro-rotations and 4 guard bits); `results/methods.json` (`python -m mbwelch experiments --only=methods`) and `results/lanes.json` (`python3 scripts/compare_lanes.py --synth --activity --full`).
+
+CORDIC micro-rotations for the same worst rotation error: 5 (paper's constants), 10 (fine constants). CORDIC gain K = 0.607253321 realised as 9952 / 2^14.
+
+FFT alone: worst rotation error, its angle and gain parts, and the SNR of the 64-point FFT (400 random chunks) against W.
+
+| lane | worst error | angle | gain | W = 8 | W = 10 | W = 12 | W = 14 | W = 16 | W = 18 | W = 20 | W = 22 | W = 24 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| CCSSI, Table 1 | 7.65e-02 | 4.383° | 5.4e-03 | 22.4 | 29.8 | 31.3 | 31.5 | 31.3 | 31.4 | 31.5 | 31.4 | 31.4 |
+| CCSSI, fine | 2.26e-03 | 0.097° | 1.7e-03 | 23.0 | 34.9 | 46.5 | 54.0 | 55.6 | 55.7 | 55.8 | 55.7 | 55.7 |
+| multiplier | 3.29e-05 | 0.002° | 3.2e-05 | 23.0 | 34.9 | 47.0 | 59.1 | 71.0 | 82.7 | 90.9 | 92.7 | 92.9 |
+| CORDIC | 1.95e-03 | 0.111° | 2.8e-04 | 23.0 | 34.9 | 46.6 | 55.2 | 57.3 | 57.5 | 57.5 | 57.5 | 57.5 |
+
+Whole estimator: PSD SQNR in dB against the float model / against exact Welch (Hann, K = 8, 129 chunks).
+
+| signal | lane | W = 12 | W = 16 | W = 24 |
+|---|---|---:|---:|---:|
+| ECoG-like | CCSSI, Table 1 | 58.6 / 34.9 | 67.2 / 34.8 | 67.4 / 34.8 |
+| ECoG-like | CCSSI, fine | 58.7 / 34.7 | 73.1 / 34.7 | 72.9 / 34.7 |
+| ECoG-like | multiplier | 58.1 / 34.7 | 81.7 / 34.8 | 88.7 / 34.7 |
+| ECoG-like | CORDIC | 59.1 / 34.8 | 79.0 / 34.8 | 81.2 / 34.8 |
+| fNIRS-like | CCSSI, Table 1 | 60.9 / 59.5 | 81.9 / 64.0 | 83.6 / 63.9 |
+| fNIRS-like | CCSSI, fine | 61.4 / 59.9 | 86.2 / 64.1 | 106.3 / 63.9 |
+| fNIRS-like | multiplier | 61.9 / 60.2 | 85.7 / 64.2 | 116.0 / 63.9 |
+| fNIRS-like | CORDIC | 62.2 / 60.3 | 85.3 / 64.1 | 117.7 / 63.9 |
+| white noise | CCSSI, Table 1 | 36.7 / 20.2 | 37.4 / 20.2 | 37.4 / 20.2 |
+| white noise | CCSSI, fine | 45.3 / 20.2 | 54.3 / 20.2 | 54.4 / 20.2 |
+| white noise | multiplier | 45.8 / 20.2 | 68.4 / 20.2 | 73.2 / 20.2 |
+| white noise | CORDIC | 45.5 / 20.2 | 60.8 / 20.2 | 61.4 / 20.2 |
+| pink noise | CCSSI, Table 1 | 51.8 / 34.8 | 59.7 / 34.9 | 59.8 / 34.9 |
+| pink noise | CCSSI, fine | 50.2 / 34.6 | 71.7 / 34.8 | 73.4 / 34.8 |
+| pink noise | multiplier | 50.0 / 34.6 | 76.4 / 34.8 | 87.5 / 34.8 |
+| pink noise | CORDIC | 49.9 / 34.8 | 76.2 / 34.8 | 82.1 / 34.8 |
+| three tones | CCSSI, Table 1 | 50.0 / 49.5 | 52.0 / 51.2 | 52.1 / 51.3 |
+| three tones | CCSSI, fine | 55.3 / 53.7 | 54.9 / 53.5 | 54.8 / 53.4 |
+| three tones | multiplier | 59.3 / 56.2 | 84.1 / 58.9 | 112.2 / 58.9 |
+| three tones | CORDIC | 57.9 / 55.4 | 66.8 / 58.3 | 67.6 / 58.4 |
+
+Design space of the CORDIC lane (W = 16 for the synthesis): worst rotation error, gain constant, adders of the lane, FFT SNR, Yosys LUTs and cells on the longest path.
+
+| micro-rotations | worst error | K × 2^14 | adders | FFT SNR W = 16 | FFT SNR W = 24 | LUT | path cells |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 6.76e-01 | 11648 | 9 | 8.2 | 8.3 | – | – |
+| 2 | 4.60e-01 | 10364 | 12 | 10.4 | 10.5 | – | – |
+| 3 | 2.18e-01 | 10048 | 15 | 14.9 | 15.0 | – | – |
+| 4 | 1.03e-01 | 9976 | 18 | 22.0 | 22.1 | 2514 | 34 |
+| 5 | 5.85e-02 | 9952 | 21 | 28.6 | 28.7 | 2601 | 40 |
+| 6 | 2.73e-02 | 9952 | 24 | 35.4 | 35.3 | 2689 | 46 |
+| 7 | 1.54e-02 | 9952 | 27 | 39.2 | 39.3 | – | – |
+| 8 | 7.56e-03 | 9952 | 30 | 44.8 | 44.9 | 2855 | 59 |
+| 9 | 3.65e-03 | 9952 | 33 | 51.7 | 51.8 | – | – |
+| 10 | 1.95e-03 | 9952 | 36 | 57.3 | 57.5 | 3014 | 73 |
+| 11 | 9.92e-04 | 9952 | 39 | 63.8 | 64.7 | – | – |
+| 12 | 5.41e-04 | 9952 | 42 | 64.5 | 65.7 | 3177 | 88 |
+| 13 | 3.59e-04 | 9952 | 45 | 65.9 | 67.5 | – | – |
+| 14 | 2.99e-04 | 9952 | 48 | 66.3 | 68.1 | 3344 | 104 |
+| 15 | 2.83e-04 | 9952 | 51 | 66.4 | 68.3 | – | – |
+| 16 | 2.80e-04 | 9952 | 54 | 66.5 | 68.3 | 3515 | 121 |
+
+Design space of the multiplier lane: coefficient fraction bits (LUT multipliers, `synth_xilinx -nodsp`, W = 16 for the synthesis; 14 bits is the multiplier lane of the estimator).
+
+| coefficient bits | worst error | FFT SNR W = 16 | FFT SNR W = 24 | LUT | path cells |
+|---|---:|---:|---:|---:|---:|
+| 2 | 1.40e-01 | 18.3 | 18.3 | – | – |
+| 3 | 7.06e-02 | 24.7 | 24.8 | – | – |
+| 4 | 2.95e-02 | 32.2 | 32.2 | 1583 | 22 |
+| 5 | 1.65e-02 | 35.6 | 35.7 | – | – |
+| 6 | 9.66e-03 | 41.8 | 41.8 | 1833 | 22 |
+| 7 | 5.42e-03 | 48.0 | 48.1 | – | – |
+| 8 | 1.91e-03 | 56.6 | 56.8 | 1946 | 22 |
+| 9 | 1.13e-03 | 63.7 | 64.6 | – | – |
+| 10 | 5.67e-04 | 67.6 | 70.3 | 2406 | 21 |
+| 11 | 2.81e-04 | 69.7 | 75.4 | – | – |
+| 12 | 1.35e-04 | 70.3 | 77.8 | 2517 | 24 |
+| 13 | 6.58e-05 | 70.9 | 84.7 | – | – |
+| 14 | 3.29e-05 | 71.1 | 93.0 | 2742 | 23 |
+
+The lanes alone, `synth_xilinx -family xc7 -flatten` (Yosys 0.33 (git sha1 2584903a060)); path cells: LUT, CARRY4 and MUXF cells on the longest register-to-register path (Yosys `ltp`; DSP slices and flip-flops end a path). Yosys counts, not Vivado results.
+
+| lane | W | LUT | FF | CARRY4 | MUXF7 + MUXF8 | DSP48E1 | path cells |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CORDIC | 8 | 2,198 | 116 | 290 | 535 | 0 | 71 |
+| CCSSI, fine | 8 | 1,880 | 129 | 156 | 550 | 0 | 19 |
+| multiplier (DSP) | 8 | 136 | 57 | 34 | 0 | 4 | 10 |
+| multiplier (LUTs) | 8 | 1,534 | 165 | 62 | 371 | 0 | 19 |
+| CCSSI, Table 1 | 8 | 1,566 | 124 | 144 | 438 | 0 | 19 |
+| CORDIC | 12 | 2,618 | 132 | 341 | 687 | 0 | 72 |
+| CCSSI, fine | 12 | 2,236 | 145 | 180 | 678 | 0 | 20 |
+| multiplier (DSP) | 12 | 156 | 65 | 40 | 0 | 4 | 11 |
+| multiplier (LUTs) | 12 | 2,138 | 189 | 72 | 421 | 0 | 23 |
+| CCSSI, Table 1 | 12 | 1,842 | 140 | 168 | 506 | 0 | 20 |
+| CORDIC | 16 | 3,014 | 148 | 392 | 839 | 0 | 73 |
+| CCSSI, fine | 16 | 2,594 | 161 | 204 | 798 | 0 | 21 |
+| multiplier (DSP) | 16 | 176 | 73 | 46 | 0 | 4 | 12 |
+| multiplier (LUTs) | 16 | 2,742 | 213 | 82 | 504 | 0 | 23 |
+| CCSSI, Table 1 | 16 | 2,112 | 156 | 192 | 586 | 0 | 21 |
+| CORDIC | 20 | 3,434 | 164 | 443 | 991 | 0 | 74 |
+| CCSSI, fine | 20 | 2,944 | 177 | 228 | 914 | 0 | 22 |
+| multiplier (DSP) | 20 | 196 | 81 | 52 | 0 | 4 | 13 |
+| multiplier (LUTs) | 20 | 2,953 | 237 | 92 | 207 | 0 | 23 |
+| CCSSI, Table 1 | 20 | 2,378 | 172 | 216 | 654 | 0 | 22 |
+| CORDIC | 24 | 3,842 | 180 | 494 | 1143 | 0 | 75 |
+| CCSSI, fine | 24 | 3,296 | 193 | 252 | 1034 | 0 | 23 |
+| multiplier (DSP) | 24 | 216 | 157 | 58 | 0 | 8 | 14 |
+| multiplier (LUTs) | 24 | 3,827 | 261 | 102 | 752 | 0 | 25 |
+| CCSSI, Table 1 | 24 | 2,641 | 188 | 240 | 730 | 0 | 23 |
+
+The whole estimator (`mbw_top`) with each lane.
+
+| lane | W | LUT | of which the lane | FF | CARRY4 | block RAM | DSP48E1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CORDIC | 8 | 3,985 | 2,198 | 1,145 | 464 | – | 0 |
+| CCSSI, fine | 8 | 3,637 | 1,866 | 1,158 | 330 | – | 0 |
+| multiplier (DSP) | 8 | 1,906 | 136 | 1,086 | 208 | – | 4 |
+| multiplier (LUTs) | 8 | 3,369 | 1,600 | 1,194 | 236 | – | 0 |
+| CCSSI, Table 1 | 8 | 3,313 | 1,543 | 1,153 | 318 | – | 0 |
+| CORDIC | 10 | 4,508 | 2,420 | 1,329 | 518 | – | 0 |
+| CCSSI, fine | 10 | 4,066 | 1,974 | 1,342 | 345 | – | 0 |
+| multiplier (DSP) | 10 | 2,237 | 146 | 1,266 | 227 | – | 4 |
+| multiplier (LUTs) | 10 | 3,996 | 1,903 | 1,382 | 259 | – | 0 |
+| CCSSI, Table 1 | 10 | 3,782 | 1,693 | 1,337 | 345 | – | 0 |
+| CORDIC | 12 | 5,010 | 2,618 | 1,465 | 575 | 2 RAMB18 | 0 |
+| CCSSI, fine | 12 | 4,539 | 2,140 | 1,478 | 414 | 2 RAMB18 | 0 |
+| multiplier (DSP) | 12 | 2,552 | 156 | 1,398 | 274 | 2 RAMB18 | 4 |
+| multiplier (LUTs) | 12 | 4,627 | 2,232 | 1,522 | 306 | 2 RAMB18 | 0 |
+| CCSSI, Table 1 | 12 | 4,220 | 1,819 | 1,473 | 402 | 2 RAMB18 | 0 |
+| CORDIC | 16 | 5,901 | 3,014 | 1,817 | 680 | 2 RAMB18 | 0 |
+| CCSSI, fine | 16 | 5,365 | 2,450 | 1,830 | 492 | 2 RAMB18 | 0 |
+| multiplier (DSP) | 16 | 3,051 | 176 | 1,742 | 334 | 2 RAMB18 | 4 |
+| multiplier (LUTs) | 16 | 5,928 | 3,047 | 1,882 | 370 | 2 RAMB18 | 0 |
+| CCSSI, Table 1 | 16 | 4,968 | 2,089 | 1,825 | 480 | 2 RAMB18 | 0 |
+| CORDIC | 24 | 7,617 | 3,842 | 2,521 | 908 | 2 RAMB36 | 0 |
+| CCSSI, fine | 24 | 6,844 | 3,072 | 2,534 | 666 | 2 RAMB36 | 0 |
+| multiplier (DSP) | 24 | 3,981 | 216 | 2,498 | 472 | 2 RAMB36 | 8 |
+| multiplier (LUTs) | 24 | 7,733 | 3,961 | 2,602 | 516 | 2 RAMB36 | 0 |
+| CCSSI, Table 1 | 24 | 6,393 | 2,619 | 2,529 | 654 | 2 RAMB36 | 0 |
+
+Net toggles per lane operation, 1312 operations of an estimator run (ECoG-like, W = 16): zero-delay simulation of the Yosys-mapped netlist with Yosys's Xilinx cell models; bit changes of every net of the lane (outputs of LUT, CARRY4, MUXF, FF and DSP cells); no glitches; switching inside DSP slices is not counted.
+
+| lane | nets | net bits | toggles | toggles per operation |
+|---|---:|---:|---:|---:|
+| CCSSI, Table 1 | 1578 | 7505 | 2,625,262 | 2001.0 |
+| CCSSI, fine | 2127 | 9399 | 3,223,067 | 2456.6 |
+| multiplier (DSP) | 61 | 1235 | 465,304 | 354.7 |
+| multiplier (LUTs) | 1701 | 6641 | 1,548,706 | 1180.4 |
+| CORDIC | 2365 | 12642 | 4,399,246 | 3353.1 |
+
+Twiddle error on the lane files (512 twiddles of the same 704 inputs, relative to |v|) and on the 228 twiddles of an estimator run at W = 16 (output LSBs after the rounding).
+
+| lane | relative max | relative rms | LSB max | LSB rms |
+|---|---:|---:|---:|---:|
+| CCSSI, Table 1 | 7.65e-02 | 3.35e-02 | 644.66 | 155.62 |
+| CCSSI, fine | 2.26e-03 | 1.32e-03 | 20.35 | 7.03 |
+| multiplier | 3.30e-05 | 2.29e-05 | 0.73 | 0.42 |
+| CORDIC | 1.95e-03 | 1.27e-03 | 16.59 | 6.19 |

@@ -7,8 +7,9 @@
 // of 64 samples from the input stream and, when the chunk completes a group of K
 // segments, writes the 128 PSD words of the group to the output stream.
 //
-// Compile-time configuration: MBW_W (word length 8..24), MBW_MODE (0 = paper
-// constants, 1 = fine constants).  Run-time: window (0 rect, 1 Hann, 2 Hamming,
+// Compile-time configuration: MBW_W (word length 8..24), MBW_MODE (the lane: 0 = CCSSI
+// with the paper's constants, 1 = CCSSI with the fine constants, 2 = ordinary
+// multiplication, 3 = CORDIC with MBW_NI micro-rotations and MBW_GUARD guard bits).  Run-time: window (0 rect, 1 Hann, 2 Hamming,
 // 3 Blackman) and log2k (K = 2^log2k).  in.first on the first sample of a chunk
 // starts a new record.
 // ============================================================================

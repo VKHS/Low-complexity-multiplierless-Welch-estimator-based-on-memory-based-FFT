@@ -2,7 +2,10 @@
    It shares no code and no tables with python/mbwelch: the Gaussian integers are transcribed from
    Table 1 of the paper (mode "paper") and from the README (mode "fine"); every normaliser,
    filter tap and window tap is recomputed here as the best four-signed-digit value; the data path
-   and the clock schedule follow the description in the README.  Integers stay exact in doubles
+   and the clock schedule follow the description in the README.  The comparison lanes are rebuilt
+   from their definitions too: the multiplier lane's coefficients cos / sin(r pi/32) with 14 fraction
+   bits, the CORDIC lane's angles and arctangents (16 fraction bits), its 10 micro-rotations, 4 guard
+   bits and gain K as the best four-signed-digit value.  Integers stay exact in doubles
    (|values| < 2^50 for W <= 24). */
 const Model = (() => {
   'use strict';
@@ -35,6 +38,8 @@ const Model = (() => {
   }
   const WIN_REAL = { rect: [1, 0, 0], hann: [0.5, -0.25, 0], hamming: [0.54, -0.23, 0], blackman: [0.42, -0.25, 0.04] };
   const WINDOWS = ['rect', 'hann', 'hamming', 'blackman'];
+  const rhu = (x) => Math.floor(x + 0.5);                                   // round half up
+  const CORDIC = { ni: 10, g: 4, aw: 16 };
   function constants() {
     const out = { G, N: {}, fd: [], win: {} };
     for (const mode of ['paper', 'fine']) {
@@ -46,6 +51,17 @@ const Model = (() => {
     for (const mode of ['paper', 'fine']) {
       out.scale[mode] = [...out.N[mode], ...out.fd, ...WINDOWS.flatMap((w) => out.win[w])];
     }
+    const taps = [...out.fd, ...WINDOWS.flatMap((w) => out.win[w])];
+    /* multiplier lane: C + jS, idx 0..8 cos / sin(idx pi/32), idx 9..24 the taps (S = 0) */
+    out.coef = [...Array(9)].map((_, r) => [rhu(Math.cos((r * Math.PI) / 32) * P2(E)), rhu(Math.sin((r * Math.PI) / 32) * P2(E))])
+      .concat(taps.map((t) => [t, 0]));
+    out.scale.mult = out.coef.map(([c]) => c);
+    /* CORDIC lane: angle ROM, arctangents, gain K_n = prod 1/sqrt(1 + 2^-2i) */
+    let gain = 1;
+    for (let i = 0; i < CORDIC.ni; i++) gain /= Math.sqrt(1 + P2(-2 * i));
+    out.cordic = { ...CORDIC, theta: [...Array(9)].map((_, r) => rhu(((r * Math.PI) / 32) * P2(CORDIC.aw))),
+                   atan: [...Array(16)].map((_, i) => rhu(Math.atan(P2(-i)) * P2(CORDIC.aw))), k: bestTerms(gain) };
+    out.scale.cordic = [P2(E), ...Array(8).fill(out.cordic.k), ...taps];
     return out;
   }
   function rotationError(mode, r, C) {
@@ -64,17 +80,32 @@ const Model = (() => {
     const Q = e >> 4, r16 = e & 15;
     return r16 > 8 ? { q: (Q + 1) & 3, r: 16 - r16, s: 1 } : { q: Q, r: r16, s: -1 };
   }
-  /* exact lane product ((-j)^q (a + j s b) v) n */
+  const trivial = (vr, vi, q) => [[vr, vi], [vi, -vr], [-vr, -vi], [-vi, vr]][q & 3];
+  /* exact CCSSI lane product ((-j)^q (a + j s b) v) n; r = 0 is the identity of every lane */
   function lane(vr, vi, q, r, s, n, mode) {
-    let ur, ui;
-    switch (q & 3) {
-      case 0: ur = vr; ui = vi; break;
-      case 1: ur = vi; ui = -vr; break;
-      case 2: ur = -vr; ui = -vi; break;
-      default: ur = -vi; ui = vr;
-    }
-    const [a, b] = G[mode][r], sb = s * b;
+    const [ur, ui] = trivial(vr, vi, q);
+    const [a, b] = r === 0 ? [1, 0] : G[mode][r], sb = s * b;
     return [(a * ur - sb * ui) * n, (a * ui + sb * ur) * n];
+  }
+  /* the output of any lane for rotation (q, r, s) and constant index idx */
+  function laneAt(vr, vi, q, r, s, idx, mode, C) {
+    if (mode === 'paper' || mode === 'fine') return lane(vr, vi, q, r, s, C.scale[mode][idx], mode);
+    const [ur, ui] = trivial(vr, vi, q);
+    if (mode === 'mult') {
+      const [c, sv] = C.coef[idx], ss = s * sv;
+      return [ur * c - ss * ui, ui * c + ss * ur];
+    }
+    const K = C.cordic, g = P2(K.g);
+    let x = ur * g, y = ui * g;
+    if (r !== 0) {
+      let z = s * K.theta[r];
+      for (let i = 0; i < K.ni; i++) {
+        const d = z >= 0 ? 1 : -1, xs = Math.floor(x / P2(i)), ys = Math.floor(y / P2(i));
+        x -= d * ys; y += d * xs; z -= d * K.atan[i];
+      }
+    }
+    const n = C.scale.cordic[idx];
+    return [Math.floor((x * n) / g), Math.floor((y * n) / g)];
   }
 
   /* ---------------------------------------------------------------- data path ---------- */
@@ -82,10 +113,11 @@ const Model = (() => {
     const { w, mode } = cfg, Nn = C.N[mode];
     const fd = fault.fd || C.fd, win = (fault.win || C.win)[cfg.window];
     const vnh = fault.vnh || RULES.vnh, rnd = RULES.rnd;
-    const NN = fault.N ? fault.N(Nn.slice()) : Nn;
+    const NN = fault.N && Nn ? fault.N(Nn.slice()) : Nn;
+    const ccssi = mode === 'paper' || mode === 'fine';
     const rot = (yr, yi, e) => {
       const t = twCtl(e), sgn = fault.twSign ? -t.s : t.s;
-      const [pr, pi] = lane(yr, yi, t.q, t.r, sgn, NN[t.r], mode);
+      const [pr, pi] = ccssi ? lane(yr, yi, t.q, t.r, sgn, NN[t.r], mode) : laneAt(yr, yi, t.q, t.r, sgn, t.r, mode, C);
       return [sat(rnd(pr, E), w), sat(rnd(pi, E), w)];
     };
     function fft(xr, xi) {                               // natural index order, in place, radix-2^2 DIF
@@ -250,7 +282,7 @@ const Model = (() => {
     let bad = 0, n = 0;
     for (const l of lines(text)) {
       const [vr, vi, q, r, s, idx, pr, pi] = ints(l);
-      const [a, b] = lane(vr, vi, q, r, 2 * s - 1, C.scale[mode][idx], mode);
+      const [a, b] = laneAt(vr, vi, q, r, 2 * s - 1, idx, mode, C);
       if (a !== pr || b !== pi) bad++;
       n++;
     }
@@ -270,7 +302,7 @@ const Model = (() => {
     { id: 'nom5', name: 'M5 never holds the previous chunk', f: { noM5: true } },
     { id: 'fdlate', name: 'FD phase one clock longer', f: { fdLate: true } },
   ];
-  return { N, L, E, G, WINDOWS, WINDOW_OF, bestTerms, constants, rotationError, twCtl, lane, makeEstimator,
+  return { N, L, E, G, WINDOWS, WINDOW_OF, bestTerms, constants, rotationError, twCtl, lane, laneAt, makeEstimator,
            clocks, replay, laneCheck, parseIn, parseOut, FAULTS, RULES };
 })();
 if (typeof module !== 'undefined') module.exports = Model;

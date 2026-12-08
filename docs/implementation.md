@@ -2,8 +2,9 @@
 
 This document describes the estimator as it is built in `rtl/`, `hls/`, `matlab/` and
 `python/mbwelch/`: the arithmetic, the memories, the shared CCSSI lane, the controller and its
-clock schedule, the low-power measures, and where this repository departs from the paper. Every
-implementation is bit-exact with the others; `vectors/` holds the words they must reproduce.
+clock schedule, the low-power measures, the multiplier and CORDIC lanes built for comparison, and
+where this repository departs from the paper. Every implementation is bit-exact with the others;
+`vectors/` holds the words they must reproduce.
 
 ## 1. What is computed
 
@@ -149,12 +150,82 @@ chunk per call (AXI-Stream in and out, AXI-Lite for the configuration) and write
 of a group when the chunk completes one. `#pragma HLS ALLOCATION function instances=lane limit=1`
 keeps one lane, as in the RTL; the banks are partitioned so a butterfly reads its four operands in
 one clock; the FFT passes with twiddles are pipelined with II = 3 (one lane product per clock), the
-other loops with II = 1. The word length and the constant set are compile-time (`MBW_W`,
-`MBW_MODE`). `scripts/run_hls_csim.py` compiles the kernel and its test bench with g++ for every
+other loops with II = 1. The word length and the lane are compile-time (`MBW_W`, `MBW_MODE`;
+section 8). `scripts/run_hls_csim.py` compiles the kernel and its test bench with g++ for every
 vector set, with stand-in `ap_int.h`/`hls_stream.h` (`hls/csim_compat/`) or the official headers
 (`--ap-include`); `vitis_hls -f hls/run_hls.tcl` runs C simulation, synthesis and IP export.
 
-## 8. Differences from the paper
+## 8. Multiplier and CORDIC lanes
+
+`rtl/mbw_lane_mult.v` and `rtl/mbw_lane_cordic.v` replace the CCSSI lane inside the same estimator
+(`MODE` = 2 and 3; `python/mbwelch/rotators.py`, `MBW_MODE` in the HLS kernel, `mode` 'mult' and
+'cordic' in MATLAB). They keep its interface, so `mbw_top` instantiates any of the three lanes in
+one generate block and nothing else changes:
+
+| | All lanes |
+|---|---|
+| inputs | `vr`, `vi` (W + 2 bits), `q` (2 bits), `r` (4 bits), `s`, `idx` (5 bits), `en1`, `en2` |
+| output | `pr`, `pi`: W + 25 bits, the exact product with E = 14 fraction bits |
+| latency | two clocks: `en1` loads stage 1, `en2` stage 2 |
+| consumer | rounds half up by E bits once, then saturates to W bits |
+| filter taps | idx 9 … 24 with r = 0: the same tap integers in every lane, so the FD filter and the window give identical outputs |
+
+**Multiplier lane** (MODE = 2):
+
+```
+u      = (−j)^q v                                        W + 3 bits
+(C, S) = ROM[idx]                                        16-bit signed, E = 14 fraction bits
+stage 1: m_rc = u_re·C   m_is = u_im·S   m_ic = u_im·C   m_rs = u_re·S        four (W + 3) × 16 products
+stage 2: p_re = m_rc − m_is,  p_im = m_ic + m_rs         (s = 1, +angle)
+         p_re = m_rc + m_is,  p_im = m_ic − m_rs         (s = 0, −angle)
+```
+
+C_r = round(2¹⁴ cos(rπ/32)) and S_r = round(2¹⁴ sin(rπ/32)) for idx = r = 0 … 8 (`mbw_crom`); idx
+9 … 24 hold the FD and window taps with S = 0. Rounded to 14 fraction bits, each coefficient is at
+most 2⁻¹⁵ off, so a twiddle is at most √2 · 2⁻¹⁵ = 4.3·10⁻⁵ off; the worst one is 3.3·10⁻⁵ off.
+Yosys maps each product to one DSP48E1, two at W = 24, where the 27-bit operand exceeds the 25-bit
+input of the slice; with `-nodsp` the products become LUTs and carry chains. `emit.verilog(cb)`
+writes the ROM with fewer coefficient bits for the design-space study of
+`scripts/compare_lanes.py`.
+
+**CORDIC lane** (MODE = 3), NI = 10 micro-rotations, G = 4 guard bits, A = 16 angle fraction
+bits:
+
+```
+x_0 = u_re · 2^G,  y_0 = u_im · 2^G,  z_0 = ±round(2^A · rπ/32)    (+ for s = 1; angle ROM mbw_theta)
+i = 0 … NI−1:  σ_i = sign(z_i)
+   x_{i+1} = x_i − σ_i (y_i >>> i)
+   y_{i+1} = y_i + σ_i (x_i >>> i)
+   z_{i+1} = z_i − σ_i round(2^A atan 2^−i)                         (arctangent ROM mbw_atan)
+stage 1 register: (x_NI, y_NI), or (x_0, y_0) when r = 0 (bypass: the r = 0 twiddles and every tap)
+stage 2: p = (x · N_idx) >>> G,  N = K_NI = 9952 (idx 1 … 8), 2¹⁴ (idx 0), the tap (idx 9 … 24)
+```
+
+x and y are W + 8 bits wide (W + 3, the guard bits and one bit for the CORDIC growth
+1/K = 1.647), z is A + 2 = 18 bits. All micro-rotations sit between the two registers, so the lane
+keeps the two-clock latency; the price is a chain of NI add-subtract stages within one clock (73
+cells on the longest path at W = 16, Yosys). K_NI = Π_{i<NI} (1 + 2^{−2i})^{−½} is applied by the
+same four-term shift-and-add stage as the CCSSI normaliser (`mbw_kterms`; its best four-digit value
+is 9952 · 2⁻¹⁴ for NI ≥ 5, 9976 for NI = 4). After NI micro-rotations the residual angle is at most
+atan 2^{−(NI−1)}: 1.95·10⁻³ for NI = 10, against a measured worst error of 1.9·10⁻³; from 14
+micro-rotations on, the four-digit K (0.607422 against 0.607253) sets a floor of 2.8·10⁻⁴.
+`rotators.equal_accuracy_iterations` finds the shortest CORDIC with the worst error of a CCSSI set:
+5 for Table 1, 10 for the fine set. In the HLS kernel the micro-rotations are a loop with
+`#pragma HLS UNROLL` (`MBW_NI`, `MBW_GUARD`).
+
+| Lane, W = 16 | multipliers | adders | stage-1 adder depth | ROM bits | worst twiddle error |
+|---|---:|---:|---:|---:|---:|
+| CCSSI (either constant set) | 0 | 12 | 2 | 780 | 7.6·10⁻² / 2.3·10⁻³ |
+| multiplier | 4 (19 × 16) | 2 | 0 | 800 | 3.3·10⁻⁵ |
+| CORDIC, NI = 10 | 0 | 36 | 10 | 913 | 1.9·10⁻³ |
+
+Adders are the two-input adders and subtractors of the data path as the RTL builds them
+(`rotators.cost`); ROM bits count the stored terms, angles and coefficients. Yosys counts, path
+lengths, switching activity and the design spaces of both alternatives are in the README
+(section "Ordinary multiplication, CORDIC and CCSSI") and in `docs/results.md`;
+`scripts/compare_lanes.py` produces them.
+
+## 9. Differences from the paper
 
 * **One lane, phases in sequence.** The paper shares "the micro-rotation resources of the CCSSI
   unit" among the FFT, the FD filter and the window filter. Here one lane does every product, so

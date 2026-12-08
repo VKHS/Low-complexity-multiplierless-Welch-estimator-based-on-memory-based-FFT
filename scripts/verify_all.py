@@ -82,9 +82,10 @@ def flow_lint() -> dict:
         return {"ok": None, "note": "verilator not installed"}
     sets, ok, t_all = {}, True, 0.0
     for w in (8, 16, 24):
-        for mode, mid in (("paper", 0), ("fine", 1)):
+        for mode, mid in (("paper", 0), ("fine", 1), ("mult", 2), ("cordic", 3)):
             r, t = sh(["verilator", "--lint-only", "-Wall", "-Irtl", f"-GW={w}", f"-GMODE={mid}",
-                       "--top-module", "mbw_top", "rtl/mbw_top.v", "rtl/mbw_lane.v", "rtl/mbw_ram.v"])
+                       "--top-module", "mbw_top", "rtl/mbw_top.v", "rtl/mbw_lane.v", "rtl/mbw_lane_mult.v",
+                       "rtl/mbw_lane_cordic.v", "rtl/mbw_ram.v"])
             t_all += t
             msgs = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.startswith("%")]
             sets[f"W={w} {mode}"] = "PASS no warnings" if r.returncode == 0 and not msgs else "FAIL " + " | ".join(msgs[:3])

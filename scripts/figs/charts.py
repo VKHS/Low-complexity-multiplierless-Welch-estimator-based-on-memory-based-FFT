@@ -767,3 +767,208 @@ def implementation(out) -> None:
     _title(ax, "448 words of 2W bits hold a chunk, the previous chunk,\nthe merge buffers and the averages")
     S.panel_label(ax, "d", x=-0.12, y=1.15)
     S.save(fig, out)
+
+
+# ------------------------------------------------------------------ ordinary multiplication, CORDIC and CCSSI
+M_COLOR = {"paper": S.S1, "fine": S.S2, "cordic": S.S3, "mult": S.S4, "mult_lut": S.S4}
+M_MARK = {"paper": "o", "fine": "s", "cordic": "^", "mult": "D", "mult_lut": "D"}
+M_LABEL = {"paper": "CCSSI, Table 1", "fine": "CCSSI, fine", "cordic": "CORDIC", "mult": "multiplier (DSP)",
+           "mult_lut": "multiplier (LUTs)"}
+
+
+_SUP = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def _sci(x: float, d: int = 1) -> str:
+    """0.0765 -> '0.076', 3.29e-05 -> '3.3·10⁻⁵'."""
+    if x == 0 or abs(x) >= 1e-3:
+        return f"{x:.{d + 1}g}"
+    m, e = f"{x:.{d}e}".split("e")
+    return f"{m}·10{str(int(e)).translate(_SUP)}"
+
+
+def _m_line(ax, x, y, m, ls="-", label=None, ms=6, lw=1.7, z=3, hollow=None):
+    c = M_COLOR[m]
+    hollow = (m == "mult_lut" or ls != "-") if hollow is None else hollow
+    ax.plot(x, y, ls=ls, color=c, lw=lw, marker=M_MARK[m], ms=ms, markerfacecolor="white" if hollow else c,
+            markeredgecolor=c, markeredgewidth=1.2, label=label, zorder=z)
+
+
+def lane_accuracy(out) -> None:
+    me, la = load("methods"), load("lanes")
+    ni = me["cordic"]["ni"]
+    cb = me["mult"]["cb"]
+    lab = dict(M_LABEL, cordic=f"CORDIC, {ni} micro-rotations", mult=f"multiplier, {cb}-bit coefficients")
+    fig = plt.figure(figsize=(13.0, 8.4))
+    gs = fig.add_gridspec(2, 2, hspace=0.5, wspace=0.26)
+    # (a) rotation error per angle
+    ax = fig.add_subplot(gs[0, 0])
+    r = np.arange(1, 9)
+    for m in ("paper", "fine", "cordic", "mult"):
+        _m_line(ax, r, me["rotation"][m]["error"][1:], m, label=lab[m])
+    ax.set_yscale("log")
+    ax.set_xticks(r)
+    ax.set_xticklabels([f"{k}π/32" for k in r], fontsize=7.4)
+    ax.set_xlabel("twiddle angle rπ/32 (r = 0 is exact in every lane)")
+    ax.set_ylabel("rotation error |realised − exact|")
+    ax.set_ylim(2e-6, 2.0)
+    ax.legend(loc="upper left", ncol=2, fontsize=7.4)
+    e = {m: me["rotation"][m]["max"] for m in config.METHODS}
+    _title(ax, f"Worst rotation error: Table 1 {_sci(e['paper'])}, fine {_sci(e['fine'])},\n"
+               f"CORDIC-{ni} {_sci(e['cordic'])}, multiplier {_sci(e['mult'])}")
+    S.panel_label(ax, "a")
+    # (b) accuracy against LUTs (W = 16)
+    ax = fig.add_subplot(gs[0, 1])
+    lanes16 = {x["variant"]: x for x in la["lanes"] if x["w"] == 16}
+    fs = {x["ni"]: x["fft_snr_w16"] for x in me["cordic_sweep"]}
+    cs = sorted(la["cordic_sweep"], key=lambda x: x["NI"])
+    ax.plot([x["LUT"] for x in cs], [fs[x["NI"]] for x in cs], "-", color=M_COLOR["cordic"], lw=1.4, zorder=2)
+    _m_line(ax, [x["LUT"] for x in cs], [fs[x["NI"]] for x in cs], "cordic", ls="none", label="CORDIC, NI micro-rotations")
+    for x in cs:
+        steep = x["NI"] <= ni
+        ax.annotate(f"{x['NI']}", (x["LUT"], fs[x["NI"]]), xytext=(-7, -1) if steep else (4, -10),
+                    textcoords="offset points", fontsize=7, color=M_COLOR["cordic"], ha="right" if steep else "left",
+                    va="center" if steep else "baseline")
+    fm = {x["cb"]: x["fft_snr_w16"] for x in me["mult_sweep"]}
+    ms_ = sorted(la["mult_sweep"], key=lambda x: x["cb"]) + [dict(lanes16["mult_lut"], cb=me["mult"]["cb"])]
+    ax.plot([x["LUT"] for x in ms_], [fm[x["cb"]] for x in ms_], "--", color=M_COLOR["mult"], lw=1.4, zorder=2)
+    _m_line(ax, [x["LUT"] for x in ms_], [fm[x["cb"]] for x in ms_], "mult_lut", ls="none",
+            label="multiplier (LUTs), coefficient bits")
+    for x in ms_:
+        ax.annotate(f"{x['cb']}", (x["LUT"], fm[x["cb"]]), xytext=(-12, 4), textcoords="offset points", fontsize=7,
+                    color=M_COLOR["mult"])
+    cp = me["ccssi_points"]
+    for m in ("paper", "fine"):
+        _m_line(ax, [lanes16[m]["LUT"]], [cp[m]["fft_snr_w16"]], m, ls="none", ms=9, label=lab[m], hollow=False)
+    md = lanes16["mult"]
+    _m_line(ax, [md["LUT"]], [fm[me["mult"]["cb"]]], "mult", ls="none", ms=8, label=f"multiplier (DSP): +{md['DSP48E1']} DSP48E1",
+            hollow=False)
+    ax.set_xlabel("LUTs of the lane, W = 16 (Yosys synth_xilinx)")
+    ax.set_ylabel("FFT SNR at W = 16 (dB)")
+    ax.legend(loc="center left", bbox_to_anchor=(0.0, 0.5), fontsize=7.0)
+    ax.margins(x=0.06, y=0.08)
+    tgt = cp["fine"]["fft_snr_w16"]
+    best = {"CORDIC": min((x for x in cs if fs[x["NI"]] >= tgt), key=lambda x: x["LUT"]),
+            "LUT mult.": min((x for x in ms_ if fm[x["cb"]] >= tgt), key=lambda x: x["LUT"])}
+    _title(ax, f"At the fine set's FFT SNR ({tgt:.1f} dB): CCSSI {lanes16['fine']['LUT']} LUT,\n"
+               f"CORDIC-{best['CORDIC']['NI']} {best['CORDIC']['LUT']}, LUT multiplier ({best['LUT mult.']['cb']} bits) "
+               f"{best['LUT mult.']['LUT']}")
+    S.panel_label(ax, "b")
+    # (c) FFT SNR against W
+    ax = fig.add_subplot(gs[1, 0])
+    rows = me["fft"]
+    ws = sorted({x["w"] for x in rows})
+    for m in ("paper", "fine", "cordic", "mult"):
+        _m_line(ax, ws, [next(x["snr"] for x in rows if x["method"] == m and x["w"] == w) for w in ws], m, label=lab[m])
+    ax.set_xticks(ws)
+    ax.set_xlabel("word length W")
+    ax.set_ylabel("SNR of the 64-point FFT (dB)")
+    ax.legend(loc="upper left", fontsize=7.4)
+    top = {m: next(x["snr"] for x in rows if x["method"] == m and x["w"] == ws[-1]) for m in config.METHODS}
+    _title(ax, f"FFT alone (W = {ws[-1]}): Table 1 {top['paper']:.1f}, fine {top['fine']:.1f}, "
+               f"CORDIC {top['cordic']:.1f},\nmultiplier {top['mult']:.1f} dB: the twiddle error sets each plateau")
+    S.panel_label(ax, "c")
+    # (d) PSD SQNR of the ECoG-like signal
+    ax = fig.add_subplot(gs[1, 1])
+    ps = [x for x in me["psd"] if x["signal"] == "ecog_like"]
+    for m in ("paper", "fine", "cordic", "mult"):
+        _m_line(ax, ws, [next(x["sqnr_float"] for x in ps if x["method"] == m and x["w"] == w) for w in ws], m,
+                label=f"{lab[m]}")
+        _m_line(ax, ws, [next(x["sqnr_exact"] for x in ps if x["method"] == m and x["w"] == w) for w in ws], m,
+                ls="--", ms=4.5, lw=1.2)
+    ax.set_xticks(ws)
+    ax.set_xlabel("word length W")
+    ax.set_ylabel("PSD SQNR, ECoG-like (dB)")
+    ax.set_ylim(top=101)
+    ax.legend(loc="upper left", fontsize=7.2, ncol=1)
+    ax.text(0.98, 0.30, "solid: against the float model\ndashed: against exact Welch", transform=ax.transAxes,
+            ha="right", va="bottom", fontsize=7.2, color=S.INK2)
+    ex16 = [next(x["sqnr_exact"] for x in ps if x["method"] == m and x["w"] == 16) for m in config.METHODS]
+    fl16 = {m: next(x["sqnr_float"] for x in ps if x["method"] == m and x["w"] == 16) for m in config.METHODS}
+    _title(ax, f"Estimator (Hann, K = {me['k']}), W = 16: every lane {min(ex16):.1f}–{max(ex16):.1f} dB against exact "
+               f"Welch\n(the merge sets it); against the float model {fl16['paper']:.1f}, {fl16['fine']:.1f}, "
+               f"{fl16['cordic']:.1f}, {fl16['mult']:.1f} dB in legend order")
+    S.panel_label(ax, "d")
+    S.save(fig, out)
+
+
+def lane_cost(out) -> None:
+    la, me = load("lanes"), load("methods")
+    ni = me["cordic"]["ni"]
+    lab = dict(M_LABEL, cordic=f"CORDIC, {ni} micro-rotations")
+    var = ["paper", "fine", "cordic", "mult_lut", "mult"]
+    fig = plt.figure(figsize=(13.0, 8.6))
+    gs = fig.add_gridspec(2, 2, hspace=0.52, wspace=0.28)
+    # (a) the lane alone against W
+    ax = fig.add_subplot(gs[0, 0])
+    ws = sorted({x["w"] for x in la["lanes"]})
+    for v in var:
+        _m_line(ax, ws, [next(x["LUT"] for x in la["lanes"] if x["variant"] == v and x["w"] == w) for w in ws], v,
+                label=lab[v], ls="--" if v == "mult_lut" else "-")
+    for w in ws:
+        d = next(x for x in la["lanes"] if x["variant"] == "mult" and x["w"] == w)
+        ax.annotate(f"+{d['DSP48E1']} DSP", (w, d["LUT"]), xytext=(0, 7), textcoords="offset points", ha="center",
+                    fontsize=6.8, color=M_COLOR["mult"])
+    ax.set_xticks(ws)
+    ax.set_xlabel("word length W")
+    ax.set_ylabel("LUTs of the lane (Yosys)")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.13), fontsize=7.2)
+    l16 = {x["variant"]: x for x in la["lanes"] if x["w"] == 16}
+    _title(ax, f"The lane alone, W = 16: CCSSI {l16['paper']['LUT']} / {l16['fine']['LUT']} LUT, CORDIC "
+               f"{l16['cordic']['LUT']},\nLUT multipliers {l16['mult_lut']['LUT']}, DSP multipliers "
+               f"{l16['mult']['LUT']} LUT + {l16['mult']['DSP48E1']} DSP")
+    S.panel_label(ax, "a")
+    # (b) the whole estimator, W = 16
+    ax = fig.add_subplot(gs[0, 1])
+    tops = {x["variant"]: x for x in la["top"] if x["w"] == 16}
+    y = np.arange(len(var))[::-1]
+    for yy, v in zip(y, var):
+        t = tops[v]
+        ax.barh(yy, t["lane_LUT"], color=M_COLOR[v], height=0.62, alpha=0.9 if v != "mult_lut" else 0.55,
+                edgecolor=M_COLOR[v], hatch="///" if v == "mult_lut" else None)
+        ax.barh(yy, t["LUT"] - t["lane_LUT"], left=t["lane_LUT"], color="#d9d9d9", height=0.62, edgecolor="#bdbdbd")
+        ax.text(t["LUT"] + 60, yy, f"{t['LUT']:,} LUT, {t['FF']:,} FF" + (f", {t['DSP48E1']} DSP" if t["DSP48E1"] else ""),
+                va="center", fontsize=7.4, color=S.INK)
+    ax.set_yticks(y)
+    ax.set_yticklabels([lab[v] for v in var], fontsize=7.6)
+    ax.set_xlabel("LUTs of mbw_top, W = 16 (coloured: the lane; grey: everything else)")
+    ax.set_xlim(0, max(t["LUT"] for t in tops.values()) * 1.42)
+    ax.grid(axis="y", visible=False)
+    rest = [tops[v]["LUT"] - tops[v]["lane_LUT"] for v in var]
+    _title(ax, f"The whole estimator, W = 16: the rest of the design is the same\n"
+               f"({min(rest):,}–{max(rest):,} LUT); the lane makes the difference")
+    S.panel_label(ax, "b")
+    # (c) longest register-to-register path
+    ax = fig.add_subplot(gs[1, 0])
+    cs = sorted(la["cordic_sweep"], key=lambda x: x["NI"])
+    _m_line(ax, [x["NI"] for x in cs], [x["path_cells"] for x in cs], "cordic", label="CORDIC, NI micro-rotations")
+    for v, ls in (("paper", "-"), ("fine", "--"), ("mult_lut", ":"), ("mult", "-.")):
+        ax.axhline(l16[v]["path_cells"], color=M_COLOR[v], lw=1.3, ls=ls, label=f"{lab[v]}: {l16[v]['path_cells']}")
+    ax.set_xlabel("CORDIC micro-rotations NI (W = 16)")
+    ax.set_ylabel("cells on the longest register-to-register path")
+    ax.legend(loc="upper left", fontsize=7.0)
+    slope = (cs[-1]["path_cells"] - cs[0]["path_cells"]) / (cs[-1]["NI"] - cs[0]["NI"])
+    _title(ax, f"Longest path (LUT, CARRY4, MUXF cells; Yosys ltp): CORDIC-{ni} "
+               f"{next(x['path_cells'] for x in cs if x['NI'] == ni)}\nagainst {l16['fine']['path_cells']} for CCSSI; "
+               f"about {slope:.1f} cells per micro-rotation")
+    S.panel_label(ax, "c")
+    # (d) net toggles per lane operation
+    ax = fig.add_subplot(gs[1, 1])
+    act = {x["variant"]: x for x in la["activity"]["rows"]}
+    y = np.arange(len(var))[::-1]
+    for yy, v in zip(y, var):
+        a = act[v]
+        ax.barh(yy, a["toggles_per_op"], color=M_COLOR[v], height=0.62, alpha=0.9 if v != "mult_lut" else 0.55,
+                edgecolor=M_COLOR[v], hatch="///" if v == "mult_lut" else None)
+        ax.text(a["toggles_per_op"] * 1.02 + 5, yy, f"{a['toggles_per_op']:.0f} ({a['nets']} nets)", va="center",
+                fontsize=7.4, color=S.INK)
+    ax.set_yticks(y)
+    ax.set_yticklabels([lab[v] for v in var], fontsize=7.6)
+    ax.set_xlim(0, max(a["toggles_per_op"] for a in act.values()) * 1.35)
+    ax.set_xlabel(f"net toggles per lane operation ({la['activity']['ops']} operations of an estimator run, W = 16)")
+    ax.grid(axis="y", visible=False)
+    _title(ax, f"Switching activity of the mapped lanes: CCSSI {act['paper']['toggles_per_op']:.0f} / "
+               f"{act['fine']['toggles_per_op']:.0f}, CORDIC {act['cordic']['toggles_per_op']:.0f},\n"
+               f"LUT multipliers {act['mult_lut']['toggles_per_op']:.0f} (zero delay: no glitches; DSP insides not seen)")
+    S.panel_label(ax, "d")
+    S.save(fig, out)

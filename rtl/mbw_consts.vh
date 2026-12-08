@@ -94,3 +94,112 @@ function [23:0] mbw_nrom;
         endcase
     end
 endfunction
+
+// ---- comparison lanes (python/mbwelch/rotators.py) --------------------------------------------
+// mbw_crom: multiplier lane, {S[31:16], C[15:0]} two's complement, E = 14 (14 significant
+// fraction bits): idx 0..8
+// cos / sin(idx pi/32), idx 9..24 the filter taps (S = 0).
+// mbw_theta: r pi/32, mbw_atan: atan(2^-i), both with AW = 16 fraction bits (radians).
+// mbw_kterms: K_n = prod_{i<n} 1/sqrt(1 + 2^-2i) as four signed power-of-two terms (CORDIC gain).
+
+function [31:0] mbw_crom;
+    input [4:0] idx;
+    begin
+        case (idx)
+            5'd0: mbw_crom = {16'b0000000000000000, 16'b0100000000000000};   // C = 16384, S = 0
+            5'd1: mbw_crom = {16'b0000011001000110, 16'b0011111110110001};   // C = 16305, S = 1606
+            5'd2: mbw_crom = {16'b0000110001111100, 16'b0011111011000101};   // C = 16069, S = 3196
+            5'd3: mbw_crom = {16'b0001001010010100, 16'b0011110100111111};   // C = 15679, S = 4756
+            5'd4: mbw_crom = {16'b0001100001111110, 16'b0011101100100001};   // C = 15137, S = 6270
+            5'd5: mbw_crom = {16'b0001111000101011, 16'b0011100001110001};   // C = 14449, S = 7723
+            5'd6: mbw_crom = {16'b0010001110001110, 16'b0011010100110111};   // C = 13623, S = 9102
+            5'd7: mbw_crom = {16'b0010100010011010, 16'b0011000101111001};   // C = 12665, S = 10394
+            5'd8: mbw_crom = {16'b0010110101000001, 16'b0010110101000001};   // C = 11585, S = 11585
+            5'd9: mbw_crom = {16'b0000000000000000, 16'b0010100011000000};   // C = 10432, S = 0
+            5'd10: mbw_crom = {16'b0000000000000000, 16'b0000110110010000};   // C = 3472, S = 0
+            5'd11: mbw_crom = {16'b0000000000000000, 16'b0000100000100110};   // C = 2086, S = 0
+            5'd12: mbw_crom = {16'b0000000000000000, 16'b0000010111010000};   // C = 1488, S = 0
+            5'd13: mbw_crom = {16'b0000000000000000, 16'b0100000000000000};   // C = 16384, S = 0
+            5'd14: mbw_crom = {16'b0000000000000000, 16'b0000000000000000};   // C = 0, S = 0
+            5'd15: mbw_crom = {16'b0000000000000000, 16'b0000000000000000};   // C = 0, S = 0
+            5'd16: mbw_crom = {16'b0000000000000000, 16'b0010000000000000};   // C = 8192, S = 0
+            5'd17: mbw_crom = {16'b0000000000000000, 16'b1111000000000000};   // C = -4096, S = 0
+            5'd18: mbw_crom = {16'b0000000000000000, 16'b0000000000000000};   // C = 0, S = 0
+            5'd19: mbw_crom = {16'b0000000000000000, 16'b0010001010010000};   // C = 8848, S = 0
+            5'd20: mbw_crom = {16'b0000000000000000, 16'b1111000101001000};   // C = -3768, S = 0
+            5'd21: mbw_crom = {16'b0000000000000000, 16'b0000000000000000};   // C = 0, S = 0
+            5'd22: mbw_crom = {16'b0000000000000000, 16'b0001101011100000};   // C = 6880, S = 0
+            5'd23: mbw_crom = {16'b0000000000000000, 16'b1111000000000000};   // C = -4096, S = 0
+            5'd24: mbw_crom = {16'b0000000000000000, 16'b0000001010001111};   // C = 655, S = 0
+            default: mbw_crom = 32'd0;
+        endcase
+    end
+endfunction
+
+function [17:0] mbw_theta;
+    input [3:0] r;
+    begin
+        case (r)
+            4'd0: mbw_theta = 18'd0;
+            4'd1: mbw_theta = 18'd6434;
+            4'd2: mbw_theta = 18'd12868;
+            4'd3: mbw_theta = 18'd19302;
+            4'd4: mbw_theta = 18'd25736;
+            4'd5: mbw_theta = 18'd32170;
+            4'd6: mbw_theta = 18'd38604;
+            4'd7: mbw_theta = 18'd45038;
+            4'd8: mbw_theta = 18'd51472;
+            default: mbw_theta = 18'd0;
+        endcase
+    end
+endfunction
+
+function [17:0] mbw_atan;
+    input [4:0] i;
+    begin
+        case (i)
+            5'd0: mbw_atan = 18'd51472;
+            5'd1: mbw_atan = 18'd30386;
+            5'd2: mbw_atan = 18'd16055;
+            5'd3: mbw_atan = 18'd8150;
+            5'd4: mbw_atan = 18'd4091;
+            5'd5: mbw_atan = 18'd2047;
+            5'd6: mbw_atan = 18'd1024;
+            5'd7: mbw_atan = 18'd512;
+            5'd8: mbw_atan = 18'd256;
+            5'd9: mbw_atan = 18'd128;
+            5'd10: mbw_atan = 18'd64;
+            5'd11: mbw_atan = 18'd32;
+            5'd12: mbw_atan = 18'd16;
+            5'd13: mbw_atan = 18'd8;
+            5'd14: mbw_atan = 18'd4;
+            5'd15: mbw_atan = 18'd2;
+            default: mbw_atan = 18'd0;
+        endcase
+    end
+endfunction
+
+function [23:0] mbw_kterms;
+    input [4:0] n;
+    begin
+        case (n)
+            5'd1: mbw_kterms = 24'b101110111100111001110111;   // K_1 = 11648
+            5'd2: mbw_kterms = 24'b101101101011100111110010;   // K_2 = 10364
+            5'd3: mbw_kterms = 24'b101101101011111000100110;   // K_3 = 10048
+            5'd4: mbw_kterms = 24'b101101101011111000110011;   // K_4 = 9976
+            5'd5: mbw_kterms = 24'b101101101011111000110101;   // K_5 = 9952
+            5'd6: mbw_kterms = 24'b101101101011111000110101;   // K_6 = 9952
+            5'd7: mbw_kterms = 24'b101101101011111000110101;   // K_7 = 9952
+            5'd8: mbw_kterms = 24'b101101101011111000110101;   // K_8 = 9952
+            5'd9: mbw_kterms = 24'b101101101011111000110101;   // K_9 = 9952
+            5'd10: mbw_kterms = 24'b101101101011111000110101;   // K_10 = 9952
+            5'd11: mbw_kterms = 24'b101101101011111000110101;   // K_11 = 9952
+            5'd12: mbw_kterms = 24'b101101101011111000110101;   // K_12 = 9952
+            5'd13: mbw_kterms = 24'b101101101011111000110101;   // K_13 = 9952
+            5'd14: mbw_kterms = 24'b101101101011111000110101;   // K_14 = 9952
+            5'd15: mbw_kterms = 24'b101101101011111000110101;   // K_15 = 9952
+            5'd16: mbw_kterms = 24'b101101101011111000110101;   // K_16 = 9952
+            default: mbw_kterms = 24'd0;
+        endcase
+    end
+endfunction

@@ -15,6 +15,9 @@ ccssi        both constant sets, Fig. 5 as drawn, the common-radius design space
 photos       twelve photographs at their own sizes: SQNR per photograph, spectra, slopes, clocks
 ladder       three scenes from QCIF to 1080p
 budget       clocks per phase, lane utilisation, memory bits
+methods      the lane built four ways (CCSSI with both constant sets, ordinary multiplication,
+             CORDIC): rotation error per angle, FFT SNR and PSD SQNR against word length, the
+             design spaces of the CORDIC (micro-rotations) and of the multiplier (coefficient bits)
 """
 from __future__ import annotations
 
@@ -25,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import ccssi, config, estimator, fft64, images, merge, reference, schedule, signals, window
+from . import ccssi, config, estimator, fft64, images, merge, reference, rotators, schedule, signals, window
 from .config import Config
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -245,11 +248,89 @@ def budget() -> dict:
     return out
 
 
+# ---------------------------------------------------------------- the lanes compared
+def _realised(method: str, r: int, fn=None) -> complex:
+    amp = 1 << 24
+    if fn is None:
+        pr, pi = rotators.lane(np.int64(amp), np.int64(0), 0, r, 1, r, method)
+    else:
+        pr, pi = fn(np.int64(amp), np.int64(0), r)
+    return complex(int(pr), int(pi)) / (amp * 2.0 ** config.E)
+
+
+def methods(n_fft: int = 400, n_chunks: int = 129, log2k: int = 3, win: str = "hann", seed: int = 3) -> dict:
+    """The lane four ways in the same estimator (the controller, the schedule and every other
+    block unchanged): rotation error, FFT SNR and PSD SQNR against word length, and the design
+    spaces of the CORDIC (micro-rotations) and the multiplier (coefficient fraction bits)."""
+    out = {"methods": list(config.METHODS), "label": dict(rotators.LABEL), "window": win, "k": 1 << log2k,
+           "chunks": n_chunks, "fft_chunks": n_fft,
+           "cordic": {"ni": rotators.NI, "guard": rotators.GUARD, "aw": rotators.AW, "k": rotators.cordic_k(),
+                      "gain": _f(rotators.cordic_gain(rotators.NI), 9), "theta": list(rotators.cordic_theta()),
+                      "atan": list(rotators.cordic_atan()),
+                      "equal_accuracy": {m: rotators.equal_accuracy_iterations(m) for m in config.MODES}},
+           "mult": {"cb": rotators.CB, "rom": [list(x) for x in rotators.mult_rom()]}}
+    rot = {}
+    for m in config.METHODS:
+        z = [_realised(m, r) for r in range(9)]
+        ideal = [complex(math.cos(r * math.pi / 32), math.sin(r * math.pi / 32)) for r in range(9)]
+        rot[m] = {"error": [_f(abs(a - b), 9) for a, b in zip(z, ideal)],
+                  "angle_error_deg": [_f(math.degrees(math.atan2(a.imag, a.real) - r * math.pi / 32), 6)
+                                      for r, a in enumerate(z)],
+                  "gain_error": [_f(abs(a) - 1.0, 9) for a in z]}
+        rot[m]["max"] = max(rot[m]["error"])
+    out["rotation"] = rot
+    # FFT alone: the same random chunks as fft_accuracy
+    rng = np.random.default_rng(1)
+    rows = []
+    for w in WS:
+        x = rng.integers(-(1 << (w - 1)), 1 << (w - 1), size=(n_fft, config.N))
+        ref = fft64.fft64_float(x)
+        for m in config.METHODS:
+            st = {}
+            Xr, Xi = fft64.fft64_fixed(x, np.zeros_like(x), m, w, st)
+            rows.append({"method": m, "w": w, "snr": _f(reference.snr_complex_db(ref, Xr + 1j * Xi)),
+                         "saturations": st.get("sat_rot", 0)})
+    out["fft"] = rows
+    # the whole estimator: PSD SQNR against the float model and against exact Welch
+    rows = []
+    for sig in SIGNALS:
+        x0 = signals.make(sig, n_chunks * config.N, seed)
+        for w in WS:
+            x = signals.quantize(x0, w)
+            ex = reference.welch_exact(x, win, 1 << log2k)
+            fl = reference.welch_float_model(x, win, 1 << log2k)
+            for m in config.METHODS:
+                r = estimator.welch_fixed(x, None, Config(w, m, win, log2k))
+                rows.append({"signal": sig, "method": m, "w": w, "sqnr_exact": _f(reference.sqnr_db(ex, r.psd)),
+                             "sqnr_float": _f(reference.sqnr_db(fl, r.psd)), "saturations": sum(r.stats.values())})
+    out["psd"] = rows
+    # design spaces: FFT SNR at W = 16 and 24 on the first 100 chunks of the same kind
+    rng = np.random.default_rng(2)
+    xs = {w: rng.integers(-(1 << (w - 1)), 1 << (w - 1), size=(100, config.N)) for w in (16, 24)}
+
+    def fft_snr(fn, w):
+        Xr, Xi = fft64.fft64_fixed(xs[w], np.zeros_like(xs[w]), fn, w)
+        return _f(reference.snr_complex_db(fft64.fft64_float(xs[w]), Xr + 1j * Xi))
+    out["cordic_sweep"] = [{"ni": n, "max_error": _f(rotators.cordic_max_error(n), 9), "k": rotators.cordic_k(n),
+                            "adders": 3 * n + 6, "fft_snr_w16": fft_snr(rotators.twiddle_cordic(n), 16),
+                            "fft_snr_w24": fft_snr(rotators.twiddle_cordic(n), 24)} for n in range(1, rotators.NI_MAX + 1)]
+    out["mult_sweep"] = [{"cb": cb, "max_error": _f(rotators.mult_max_error(cb), 9),
+                          "fft_snr_w16": fft_snr(rotators.twiddle_mult(cb), 16),
+                          "fft_snr_w24": fft_snr(rotators.twiddle_mult(cb), 24)} for cb in range(2, rotators.CB + 1)]
+    out["ccssi_points"] = {m: {"max_error": rot[m]["max"],
+                               "fft_snr_w16": fft_snr(lambda vr, vi, e, m=m: rotators.twiddle(vr, vi, e, m), 16),
+                               "fft_snr_w24": fft_snr(lambda vr, vi, e, m=m: rotators.twiddle(vr, vi, e, m), 24)}
+                           for m in config.MODES}
+    out["cost"] = {m: rotators.cost(m, 16) for m in config.METHODS}
+    return out
+
+
 # ---------------------------------------------------------------- all
 def run_all(out: Path = RES, quick: bool = False, only=None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     jobs = {"accuracy": accuracy, "fft": fft_accuracy, "fd": fd_study, "windows": window_study,
-            "averaging": averaging, "ccssi": ccssi_study, "budget": budget, "photos": photos, "ladder": ladder}
+            "averaging": averaging, "ccssi": ccssi_study, "budget": budget, "photos": photos, "ladder": ladder,
+            "methods": methods}
     if quick:
         jobs = {k: v for k, v in jobs.items() if k not in ("photos", "ladder")}
     if only:

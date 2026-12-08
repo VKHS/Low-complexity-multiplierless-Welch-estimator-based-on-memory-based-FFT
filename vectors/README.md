@@ -17,6 +17,14 @@ compares them with a rebuild.
 | `w16_paper_blackman_k4_iq` | 16 | paper | Blackman | 4 | complex tones and noise (9 chunks) |
 | `w16_fine_rect_k2_stress` | 16 | fine | rectangular | 2 | full-scale steps and alternation (5 chunks) |
 | `w14_paper_hann_k2_gaps` | 14 | paper | Hann | 2 | AR(2) + pink, two records, random input pauses |
+| `w16_mult_hann_k4` | 16 | multiplier lane | Hann | 4 | the input of `w16_paper_hann_k4` |
+| `w16_cordic_hann_k4` | 16 | CORDIC lane | Hann | 4 | the input of `w16_paper_hann_k4` |
+| `w24_mult_blackman_k2` | 24 | multiplier lane | Blackman | 2 | the input of `w24_fine_blackman_k2` |
+| `w8_cordic_hann_k1` | 8 | CORDIC lane | Hann | 1 | the input of `w8_paper_hann_k1` |
+
+The last four sets reuse the inputs of earlier sets, so that the same record goes through every
+lane: `w16_paper_hann_k4`, `w16_fine_hann_k4`, `w16_mult_hann_k4` and `w16_cordic_hann_k4` differ
+only in the lane.
 
 Files of a set `<name>`:
 
@@ -27,7 +35,8 @@ Files of a set `<name>`:
 | `<name>_out.txt` | one PSD word per line: `bin psd clock`, clock = cycle at which `out_valid` shows the word |
 | `<name>_out.hex` | the PSD words in hex (2W bits) |
 
-`lane_<mode>.txt` holds 704 lane products per constant set (`vr vi q r s idx pr pi`, s: 0 → −1,
-1 → +1): every rotation (q, r, s) with its normaliser and every FD and window tap, each with the
-two extreme and six random 26-bit operands. `manifest.json` lists the
+`lane_<mode>.txt` holds 704 lane outputs per lane, `paper`, `fine`, `mult` and `cordic`
+(`vr vi q r s idx pr pi`, s: 0 → −1, 1 → +1): every rotation (q, r, s) with its constant and every
+FD and window tap, each with the two extreme and six random 26-bit operands. The four files hold
+the same inputs; the outputs of the 128 filter-tap lines are equal in all of them. `manifest.json` lists the
 configuration of every set, the clock of its first and last output and the SHA-256 of every file.

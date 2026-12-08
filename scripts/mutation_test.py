@@ -106,7 +106,8 @@ def main() -> int:
             exe = d / f"tb_{name}"
             r = subprocess.run(["iverilog", "-g2005", "-I", str(d), f"-Ptb_mbw_top.W={e['w']}",
                                 f"-Ptb_mbw_top.MODE={e['mode_id']}", "-o", str(exe), str(ROOT / "sim" / "tb_mbw_top.v"),
-                                str(d / "mbw_top.v"), str(d / "mbw_lane.v"), str(d / "mbw_ram.v")],
+                                str(d / "mbw_top.v"), str(d / "mbw_lane.v"), str(d / "mbw_lane_mult.v"),
+                                str(d / "mbw_lane_cordic.v"), str(d / "mbw_ram.v")],
                                capture_output=True, text=True)
             if r.returncode:
                 results[name] = "compile error"

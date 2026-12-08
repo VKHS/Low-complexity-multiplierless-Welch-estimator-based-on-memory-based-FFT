@@ -6,7 +6,7 @@
 
 The block diagrams read the models (python/mbwelch) and the RTL trace; the charts read
 results/*.json (``python -m mbwelch experiments``, scripts/yosys_synth.py,
-scripts/rtl_activity.py, scripts/mutation_test.py, scripts/verify_all.py).
+scripts/rtl_activity.py, scripts/mutation_test.py, scripts/verify_all.py, scripts/compare_lanes.py).
 """
 from __future__ import annotations
 
@@ -37,6 +37,9 @@ FIGURES = {
     "photo_sqnr": charts.photo_sqnr,
     "resolution_ladder": charts.ladder_fig,
     "implementation": charts.implementation,
+    "lane_methods": diagrams.lane_methods,
+    "lane_accuracy": charts.lane_accuracy,
+    "lane_cost": charts.lane_cost,
 }
 
 

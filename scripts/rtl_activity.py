@@ -32,8 +32,8 @@ BLOCKS = {
     "butterfly": [(f"b_r[{i}]", "W") for i in range(4)] + [(f"b_i[{i}]", "W") for i in range(4)]
                  + [(f"y_r[{i}]", "W") for i in range(4)] + [(f"y_i[{i}]", "W") for i in range(4)]
                  + [(f"z_r[{i}]", "W") for i in range(4)] + [(f"z_i[{i}]", "W") for i in range(4)],
-    "CCSSI lane": [("ln_vr", "W+2"), ("ln_vi", "W+2"), ("u_lane.gr", "W+10"), ("u_lane.gi", "W+10"),
-                   ("u_lane.pr", "W+25"), ("u_lane.pi", "W+25"), ("la_r", "W+27"), ("la_i", "W+27")],
+    "CCSSI lane": [("ln_vr", "W+2"), ("ln_vi", "W+2"), ("g_lane.u_lane.gr", "W+10"), ("g_lane.u_lane.gi", "W+10"),
+                   ("g_lane.u_lane.pr", "W+25"), ("g_lane.u_lane.pi", "W+25"), ("la_r", "W+27"), ("la_i", "W+27")],
     "M_5, D and Y buffers": [("m5_wd", "2*W"), ("u_m5.rdata", "2*W"), ("db_wd", "2*W"), ("u_db.rdata", "2*W"),
                              ("yb_wd", "2*W"), ("u_yb.rdata", "2*W")],
     "FD shift register": [(f"sr_r[{i}]", "W") for i in range(8)] + [(f"sr_i[{i}]", "W") for i in range(8)],
@@ -88,7 +88,8 @@ def measure(e: dict, name: str, lp: int, trace_clocks: int):
     (build / "lp.v").write_text(f"module lp_override; defparam tb_mbw_top.dut.LP = {lp}; endmodule\n")
     exe = build / "tb"
     r = subprocess.run(["iverilog", "-g2005", "-I", "rtl", f"-Ptb_mbw_top.W={e['w']}", f"-Ptb_mbw_top.MODE={e['mode_id']}",
-                        "-o", str(exe), "sim/tb_mbw_top.v", "rtl/mbw_top.v", "rtl/mbw_lane.v", "rtl/mbw_ram.v",
+                        "-o", str(exe), "sim/tb_mbw_top.v", "rtl/mbw_top.v", "rtl/mbw_lane.v", "rtl/mbw_lane_mult.v",
+                        "rtl/mbw_lane_cordic.v", "rtl/mbw_ram.v",
                         str(build / "mbw_activity.v"), str(build / "lp.v")], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(r.stderr[-3000:])

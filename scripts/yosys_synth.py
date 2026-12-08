@@ -3,10 +3,12 @@
 
     python3 scripts/yosys_synth.py                 # W = 8, 10, 12, 16, 24 x paper, fine -> results/yosys_xc7.json
     python3 scripts/yosys_synth.py --w 16 --mode paper
+    python3 scripts/yosys_synth.py --w 16 --mode mult --nodsp --json /tmp/mult.json   # a comparison lane
 
 ``synth_xilinx -family xc7`` maps the design to LUT1..LUT6, FDRE/FDSE, CARRY4, MUXF7/8,
 distributed RAM (RAM32M/RAM64M/RAM128X1D) and block RAM; DSP48E1 cells would appear if the
-tool found a multiplier (it does not).  The hierarchy is kept so that the lane and the
+tool found a multiplier (it does not, except in the comparison lane with ordinary multiplication,
+``--mode mult``; ``--nodsp`` maps its multipliers to LUTs).  The hierarchy is kept so that the lane and the
 memories are counted on their own.  These are Yosys technology-mapping counts, not Vivado
 results: no placement, no timing, no power (``scripts/vivado_synth.tcl`` gives those).
 """
@@ -22,7 +24,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RTL = ["rtl/mbw_ram.v", "rtl/mbw_lane.v", "rtl/mbw_top.v"]
+RTL = ["rtl/mbw_ram.v", "rtl/mbw_lane.v", "rtl/mbw_lane_mult.v", "rtl/mbw_lane_cordic.v", "rtl/mbw_top.v"]
+MODE_ID = {"paper": 0, "fine": 1, "mult": 2, "cordic": 3}
 CELLS = ["LUT1", "LUT2", "LUT3", "LUT4", "LUT5", "LUT6", "MUXF7", "MUXF8", "CARRY4", "FDRE", "FDSE",
          "FDCE", "FDPE", "RAM32M", "RAM64M", "RAM32X1D", "RAM64X1D", "RAM128X1D", "RAM256X1S", "RAMB18E1",
          "RAMB36E1", "DSP48E1", "SRL16E", "SRLC32E"]
@@ -32,13 +35,14 @@ def parse_stat(text: str) -> dict:
     """Cell counts per module from ``stat`` output (hierarchical)."""
     mods, cur = {}, None
     for line in text.splitlines():
-        m = re.match(r"=== (\S+) ===", line.strip())
+        m = re.match(r"=== (.+) ===", line.strip())
         if m:
-            cur = m.group(1)
-            mods[cur] = {}
+            cur = None if m.group(1) == "design hierarchy" else m.group(1)      # totals follow: not a module
+            if cur:
+                mods[cur] = {}
             continue
         m = re.match(r"\s+(\S+)\s+(\d+)$", line)
-        if cur and m and m.group(1) in CELLS + ["mbw_lane", "mbw_ram"] or (cur and m and m.group(1).startswith("$paramod")):
+        if cur and m and (m.group(1) in CELLS or m.group(1).startswith(("mbw_lane", "mbw_ram", "$paramod"))):
             mods[cur][m.group(1)] = int(m.group(2))
     return mods
 
@@ -53,14 +57,16 @@ def summarise(cells: dict) -> dict:
             "DSP48E1": cells.get("DSP48E1", 0)}
 
 
-def run(w: int, mode: str, out: Path) -> dict:
-    mid = {"paper": 0, "fine": 1}[mode]
-    script = out / f"synth_w{w}_{mode}.ys"
-    stat = out / f"stat_w{w}_{mode}.txt"
+def run(w: int, mode: str, out: Path, nodsp: bool = False) -> dict:
+    mid = MODE_ID[mode]
+    tag = f"w{w}_{mode}" + ("_nodsp" if nodsp else "")
+    script = out / f"synth_{tag}.ys"
+    stat = out / f"stat_{tag}.txt"
+    cmd = "synth_xilinx -family xc7 -top mbw_top" + (" -nodsp" if nodsp else "")
     script.write_text("\n".join([
         f"read_verilog -Irtl {' '.join(RTL)}",
         f"chparam -set W {w} -set MODE {mid} mbw_top",
-        "synth_xilinx -family xc7 -top mbw_top",
+        cmd,
         f"tee -o {stat.as_posix()} stat",
         "flatten",
         f"tee -a {stat.as_posix()} stat",
@@ -79,7 +85,7 @@ def run(w: int, mode: str, out: Path) -> dict:
         short = "mbw_lane" if "mbw_lane" in name else "mbw_ram" if "mbw_ram" in name else "mbw_top"
         per_module.setdefault(short, []).append(summarise(cells))
     ver = subprocess.run(["yosys", "-V"], capture_output=True, text=True).stdout.strip()
-    return {"w": w, "mode": mode, "tool": ver, "command": "synth_xilinx -family xc7 -top mbw_top",
+    return {"w": w, "mode": mode, "nodsp": nodsp, "tool": ver, "command": cmd,
             "total": summarise(top_cells), "modules": per_module, "seconds": round(time.time() - t0, 1),
             "stat_file": str(stat.relative_to(ROOT)) if stat.is_relative_to(ROOT) else str(stat)}
 
@@ -88,6 +94,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--w", type=int, nargs="*", default=[8, 10, 12, 16, 24])
     ap.add_argument("--mode", nargs="*", default=["paper", "fine"])
+    ap.add_argument("--nodsp", action="store_true", help="map multipliers to LUTs (synth_xilinx -nodsp)")
     ap.add_argument("--out", default=str(ROOT / "build" / "yosys"))
     ap.add_argument("--json", default=str(ROOT / "results" / "yosys_xc7.json"))
     a = ap.parse_args()
@@ -99,7 +106,7 @@ def main() -> int:
     res = []
     for w in a.w:
         for mode in a.mode:
-            r = run(w, mode, out)
+            r = run(w, mode, out, a.nodsp)
             t = r["total"]
             print(f"W={w:2d} {mode:5s}: {t['LUT']:5d} LUT  {t['FF']:5d} FF  {t['CARRY4']:4d} CARRY4  "
                   f"{t['LUTRAM_cells']:3d} LUTRAM cells  {t['RAMB18E1']} RAMB18  {t['DSP48E1']} DSP  ({r['seconds']} s)")

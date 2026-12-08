@@ -6,7 +6,7 @@
     python3 scripts/run_rtl.py --vcd NAME      # also dump a VCD of that set to build/rtl/NAME.vcd
     python3 scripts/run_rtl.py --lp 0          # the same with the low-power measures off (LP = 0)
 
-Each set is compiled with its word length and constant set (-P), run with its window, K and
+Each set is compiled with its word length and lane (MODE: CCSSI paper / fine, multiplier, CORDIC; -P), run with its window, K and
 sizes (+plusargs); the test bench checks every PSD word, its bin and the clock at which it
 appears.  Exit status is non-zero if any test bench fails.
 """
@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RTL = ["rtl/mbw_top.v", "rtl/mbw_lane.v", "rtl/mbw_ram.v"]
+LANES = ["rtl/mbw_lane.v", "rtl/mbw_lane_mult.v", "rtl/mbw_lane_cordic.v"]
+RTL = ["rtl/mbw_top.v", *LANES, "rtl/mbw_ram.v"]
 
 
 def run(cmd, **kw):
@@ -43,10 +44,10 @@ def main() -> int:
     failed = []
     results = {}
     if not a.only:
-        for mode, mid in (("paper", 0), ("fine", 1)):
+        for mode, mid in ((m, man["lanes"][m]["mode_id"]) for m in man["lanes"]):
             exe = build / f"tb_lane_{mode}"
             r = run(["iverilog", "-g2005", "-I", "rtl", f"-Ptb_mbw_lane.MODE={mid}", "-o", str(exe),
-                     "sim/tb_mbw_lane.v", "rtl/mbw_lane.v"])
+                     "sim/tb_mbw_lane.v", *LANES])
             if r.returncode:
                 print(r.stderr)
                 failed.append(f"lane_{mode}")

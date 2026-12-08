@@ -4,7 +4,8 @@
 #   vivado -mode batch -source scripts/vivado_synth.tcl
 #   vivado -mode batch -source scripts/vivado_synth.tcl -tclargs 16 0 xc7a35tcpg236-1 10
 #
-# Arguments: word length W, constant set MODE (0 paper, 1 fine), part, clock period in ns.
+# Arguments: word length W, lane MODE (0 CCSSI paper, 1 CCSSI fine, 2 ordinary multiplication,
+# 3 CORDIC), part, clock period in ns.
 # Reports go to build/vivado_w<W>_<mode>/.  Carry the numbers to
 # artifact/data/fpga_measured.json (see artifact/data/fpga_measured.template.json) and run
 # python3 scripts/make_artifact.py --assemble; the red "pending" cells of the README and of
@@ -19,11 +20,12 @@ set PART   [expr {[llength $argv] > 2 ? [lindex $argv 2] : "xc7a35tcpg236-1"}]
 set PERIOD [expr {[llength $argv] > 3 ? [lindex $argv 3] : 10.0}]
 
 set root [file dirname [file dirname [file normalize [info script]]]]
-set mode_name [expr {$MODE == 0 ? "paper" : "fine"}]
+set mode_name [lindex {paper fine mult cordic} $MODE]
 set out [file join $root build vivado_w${W}_${mode_name}]
 file mkdir $out
 
-read_verilog [list [file join $root rtl mbw_top.v] [file join $root rtl mbw_lane.v] [file join $root rtl mbw_ram.v]]
+read_verilog [list [file join $root rtl mbw_top.v] [file join $root rtl mbw_lane.v] [file join $root rtl mbw_lane_mult.v] \
+                  [file join $root rtl mbw_lane_cordic.v] [file join $root rtl mbw_ram.v]]
 set_property include_dirs [list [file join $root rtl]] [current_fileset]
 synth_design -top mbw_top -part $PART -mode out_of_context -generic W=$W -generic MODE=$MODE -generic LP=1
 create_clock -name clk -period $PERIOD [get_ports clk]
@@ -41,6 +43,6 @@ write_checkpoint -force [file join $out mbw_top_routed.dcp]
 
 set wns [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
 set fmax [expr {1000.0 / ($PERIOD - $wns)}]
-puts "W = $W, $mode_name constants, $PART: WNS $wns ns at $PERIOD ns -> maximum clock about [format %.1f $fmax] MHz"
+puts "W = $W, lane $mode_name, $PART: WNS $wns ns at $PERIOD ns -> maximum clock about [format %.1f $fmax] MHz"
 puts "reports in $out"
 exit

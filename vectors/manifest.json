@@ -285,18 +285,136 @@
     "w14_paper_hann_k2_gaps_out.hex": "1e247f9c86a5624ef3297bf18d0b5987b32f21a3b6423cb91200aa0f30eb39f5",
     "w14_paper_hann_k2_gaps_out.txt": "d6ee4c5aa8c70033594ceda048e87b56a9c6813fde5b271801a88325bea45937"
    }
+  },
+  "w16_mult_hann_k4": {
+   "w": 16,
+   "mode": "mult",
+   "mode_id": 2,
+   "window": "hann",
+   "window_id": 1,
+   "log2k": 2,
+   "n_in": 896,
+   "n_out": 384,
+   "groups": 3,
+   "records": 2,
+   "first_out_clock": 3178,
+   "last_out_clock": 10041,
+   "end_clock": 10042,
+   "saturations": {
+    "sat_rot": 0,
+    "sat_fd": 0,
+    "sat_win": 0
+   },
+   "files": {
+    "w16_mult_hann_k4_in.hex": "9d232d32b33cc73ccd7fd6db86b56158e35bfca289c0224d48fa3af1fab7d531",
+    "w16_mult_hann_k4_in.txt": "e66a6f0ecd1cd9220e786dacbda0962790f49fe2adf1f4d6aad81d2c6f16cbc6",
+    "w16_mult_hann_k4_out.hex": "fd4ec6608b6a7bfd8729edfc7b629d1a89002e1207206d3fe934a9fc249e5df1",
+    "w16_mult_hann_k4_out.txt": "a85560a6f9411217a36da1da6d600136b4ab49932a4beeeace427c9daa5d72ac"
+   }
+  },
+  "w16_cordic_hann_k4": {
+   "w": 16,
+   "mode": "cordic",
+   "mode_id": 3,
+   "window": "hann",
+   "window_id": 1,
+   "log2k": 2,
+   "n_in": 896,
+   "n_out": 384,
+   "groups": 3,
+   "records": 2,
+   "first_out_clock": 3178,
+   "last_out_clock": 10041,
+   "end_clock": 10042,
+   "saturations": {
+    "sat_rot": 0,
+    "sat_fd": 0,
+    "sat_win": 0
+   },
+   "files": {
+    "w16_cordic_hann_k4_in.hex": "9d232d32b33cc73ccd7fd6db86b56158e35bfca289c0224d48fa3af1fab7d531",
+    "w16_cordic_hann_k4_in.txt": "e66a6f0ecd1cd9220e786dacbda0962790f49fe2adf1f4d6aad81d2c6f16cbc6",
+    "w16_cordic_hann_k4_out.hex": "358e48c7c819ed198b62e7418cbd86832048022682365a59e8959e9f5c013620",
+    "w16_cordic_hann_k4_out.txt": "406cafedc0297063f96d2f5e108524369cdae63c67118d44c153fde07e1a73ba"
+   }
+  },
+  "w24_mult_blackman_k2": {
+   "w": 24,
+   "mode": "mult",
+   "mode_id": 2,
+   "window": "blackman",
+   "window_id": 3,
+   "log2k": 1,
+   "n_in": 320,
+   "n_out": 256,
+   "groups": 2,
+   "records": 1,
+   "first_out_clock": 1719,
+   "last_out_clock": 3944,
+   "end_clock": 3945,
+   "saturations": {
+    "sat_rot": 0,
+    "sat_fd": 0,
+    "sat_win": 0
+   },
+   "files": {
+    "w24_mult_blackman_k2_in.hex": "51c0c258f38e31d266a0464cf280c2966f1c13e66e81b039411e48295ee2dc83",
+    "w24_mult_blackman_k2_in.txt": "85fc70d4b22350c855d3045dc9e4e4310bb8b2f24660450f33eef63e8b8b617f",
+    "w24_mult_blackman_k2_out.hex": "766488371aea457a2429e5ec7155e502711da9139bf9ddd3be99b413b93c106a",
+    "w24_mult_blackman_k2_out.txt": "a8f249c8e6fa0b41f143583b7c0c7dba758307ad9ab9b8b13d1d0f707b01a7d3"
+   }
+  },
+  "w8_cordic_hann_k1": {
+   "w": 8,
+   "mode": "cordic",
+   "mode_id": 3,
+   "window": "hann",
+   "window_id": 1,
+   "log2k": 0,
+   "n_in": 256,
+   "n_out": 384,
+   "groups": 3,
+   "records": 1,
+   "first_out_clock": 796,
+   "last_out_clock": 2638,
+   "end_clock": 2639,
+   "saturations": {
+    "sat_rot": 0,
+    "sat_fd": 0,
+    "sat_win": 0
+   },
+   "files": {
+    "w8_cordic_hann_k1_in.hex": "53c2930e090b53023b3ccd4e2082b33a92c8e4dc7aa77e40c0e692bc2c993389",
+    "w8_cordic_hann_k1_in.txt": "4e71c4b44bd1c8b1846f017499d7024dd7432e2e9c041f18ce9d37e779681a98",
+    "w8_cordic_hann_k1_out.hex": "5320b197de21f16896939d6bd9c02c1b45bf6ac73c480d290a4f6b6753365b1f",
+    "w8_cordic_hann_k1_out.txt": "075f603faec6bae4c7f66357d700abebef72a334b0219a5ebd54088533b73e6c"
+   }
   }
  },
  "lanes": {
   "paper": {
    "file": "lane_paper.txt",
+   "mode_id": 0,
    "lines": 704,
    "sha256": "beeb631971c9f401473f4df4067282ba1097a6f8a847e72acc7e1980ba504967"
   },
   "fine": {
    "file": "lane_fine.txt",
+   "mode_id": 1,
    "lines": 704,
    "sha256": "157efdda69975b4b030a91a547c1e4a9ec37a0fcd319cac9b830df84e944e947"
+  },
+  "mult": {
+   "file": "lane_mult.txt",
+   "mode_id": 2,
+   "lines": 704,
+   "sha256": "05865054e89badfb8825c5a621a7d7feac0c72a294840f59b97d943ce796cd74"
+  },
+  "cordic": {
+   "file": "lane_cordic.txt",
+   "mode_id": 3,
+   "lines": 704,
+   "sha256": "9e207b7141a24a4aa22c34b19d5e034bed06a591a1ae8a9b85f40ac8ab3b3a2e"
   }
  },
  "format": "Golden vectors: the same files drive the RTL, the HLS and the MATLAB test benches."
